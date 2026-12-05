@@ -1,27 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as echarts from 'echarts';
+import { echarts, type ECharts, type LineSeriesOption } from '../lib/echarts';
 import type { SeriesPoint } from '../types/liquidity';
-
-export type TimeRangeKey = '1M' | '3M' | '1Y' | '3Y' | '5Y' | 'MAX';
-
-export const TIME_RANGE_OPTIONS: TimeRangeKey[] = ['1M', '3M', '1Y', '3Y', '5Y', 'MAX'];
-
-export function filterPointsByRange(points: SeriesPoint[], range: TimeRangeKey): SeriesPoint[] {
-  if (points.length === 0 || range === 'MAX') return points;
-  const latest = points[points.length - 1][0];
-  const d = new Date(`${latest}T00:00:00Z`);
-  const daysMap: Record<Exclude<TimeRangeKey, 'MAX'>, number> = {
-    '1M': 31,
-    '3M': 92,
-    '1Y': 366,
-    '3Y': 365 * 3 + 1,
-    '5Y': 365 * 5 + 2,
-  };
-  d.setUTCDate(d.getUTCDate() - daysMap[range]);
-  const cutoff = d.toISOString().slice(0, 10);
-  const filtered = points.filter((p) => p[0] >= cutoff);
-  return filtered.length >= 2 ? filtered : points;
-}
+import { filterPointsByRange, type TimeRangeKey } from '../utils/timeRange';
 
 function alignBenchmarkToTarget(targetDates: string[], benchmark: SeriesPoint[]): (number | null)[] {
   if (benchmark.length === 0) return targetDates.map(() => null);
@@ -69,7 +49,7 @@ export function LiquidityChart({
   height = 340,
 }: LiquidityChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<echarts.ECharts | null>(null);
+  const chartRef = useRef<ECharts | null>(null);
   const [isCompact, setIsCompact] = useState(false);
 
   const effectiveHeight = isCompact ? Math.min(height, 260) : height;
@@ -134,7 +114,7 @@ export function LiquidityChart({
       },
     }));
 
-    const series: echarts.SeriesOption[] = [
+    const series: LineSeriesOption[] = [
       {
         name: seriesName,
         type: 'line',
@@ -142,6 +122,7 @@ export function LiquidityChart({
         data: values,
         showSymbol: false,
         smooth: false,
+        sampling: 'lttb',
         lineStyle: { width: 2.2, color: lineColor },
         itemStyle: { color: lineColor },
         areaStyle: {
@@ -162,6 +143,7 @@ export function LiquidityChart({
         data: alignedBenchmark,
         showSymbol: false,
         smooth: false,
+        sampling: 'lttb',
         lineStyle: { width: 1.6, color: '#4F46E5', type: 'solid', opacity: 0.78 },
         itemStyle: { color: '#4F46E5' },
       });
@@ -169,7 +151,7 @@ export function LiquidityChart({
 
     chart.setOption(
       {
-        animationDuration: 280,
+        animationDuration: isCompact ? 120 : 260,
         grid: isCompact
           ? { left: 42, right: hasBenchmark ? 44 : 12, top: 48, bottom: 26 }
           : { left: 56, right: hasBenchmark ? 58 : 20, top: 52, bottom: 32 },
@@ -301,3 +283,5 @@ export function LiquidityChart({
 
   return <div ref={containerRef} style={{ height: effectiveHeight }} className="w-full" />;
 }
+
+export default LiquidityChart;

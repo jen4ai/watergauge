@@ -11,28 +11,36 @@ export function useLiquidityData() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      try {
-        const [mRes, wRes] = await Promise.all([
-          fetch('./data/manifest.json'),
-          fetch('./data/weekly-reports.json'),
-        ]);
-        if (!mRes.ok) throw new Error(`无法加载 manifest.json (${mRes.status})`);
-        const mJson = (await mRes.json()) as ManifestData;
-        const wJson = wRes.ok ? ((await wRes.json()) as WeeklyReport[]) : [];
+
+    const manifestPromise = fetch('./data/manifest.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`无法加载 manifest.json (${res.status})`);
+        return res.json() as Promise<ManifestData>;
+      })
+      .then((mJson) => {
         if (active) {
           setManifest(mJson);
-          setWeeklyReports(Array.isArray(wJson) ? wJson : []);
           setLoading(false);
         }
-      } catch (err) {
+      })
+      .catch((err) => {
         if (active) {
           setError(err instanceof Error ? err.message : String(err));
           setLoading(false);
         }
-      }
-    }
-    load();
+      });
+
+    const reportsPromise = fetch('./data/weekly-reports.json')
+      .then((res) => (res.ok ? (res.json() as Promise<WeeklyReport[]>) : []))
+      .then((wJson) => {
+        if (active) {
+          setWeeklyReports(Array.isArray(wJson) ? wJson : []);
+        }
+      })
+      .catch(() => {});
+
+    void Promise.all([manifestPromise, reportsPromise]);
+
     return () => {
       active = false;
     };

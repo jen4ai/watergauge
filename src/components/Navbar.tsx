@@ -1,5 +1,15 @@
-import { useEffect, useRef } from 'react';
-import { Activity, BarChart3, CalendarRange, DollarSign, FileText, Globe2, TrendingUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  CalendarRange,
+  Check,
+  ChevronDown,
+  DollarSign,
+  FileText,
+  Globe2,
+  TrendingUp,
+} from 'lucide-react';
 import type { MarketId } from '../types/liquidity';
 
 export type NavTab = 'overview' | MarketId | 'matrix' | 'weekly';
@@ -13,13 +23,13 @@ interface NavbarProps {
   totalCount: number;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Activity }[] = [
-  { id: 'overview', label: '总览驾驶舱', icon: Globe2 },
-  { id: 'usd', label: '美元流动性', icon: DollarSign },
-  { id: 'us_equity', label: '美股流动性', icon: TrendingUp },
-  { id: 'cn_equity', label: 'A股流动性', icon: BarChart3 },
-  { id: 'matrix', label: '周期复盘表', icon: CalendarRange },
-  { id: 'weekly', label: '每周研报', icon: FileText },
+const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Activity }[] = [
+  { id: 'overview', label: '总览驾驶舱', desc: '三市场评分、异动预警与周报摘要', icon: Globe2 },
+  { id: 'usd', label: '美元流动性', desc: 'Fed净流动性、TGA、SOFR与信用利差', icon: DollarSign },
+  { id: 'us_equity', label: '美股流动性', desc: 'NFCI、VIX/VXN共振与广度指标', icon: TrendingUp },
+  { id: 'cn_equity', label: 'A股流动性', desc: '两市成交额、融资余额与中美利差', icon: BarChart3 },
+  { id: 'matrix', label: '周期复盘表', desc: '20项核心指标分位与多周期对比', icon: CalendarRange },
+  { id: 'weekly', label: '每周研报', desc: '本周流动性总结与下周盯盘位', icon: FileText },
 ];
 
 export function Navbar({
@@ -29,44 +39,148 @@ export function Navbar({
   healthyCount,
   totalCount,
 }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const allHealthy = healthyCount === totalCount;
   const shortCutoff = cutoffDate.length >= 10 ? cutoffDate.slice(5) : cutoffDate;
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const currentItem = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
+  const CurrentIcon = currentItem.icon;
 
   useEffect(() => {
-    tabRefs.current[activeTab]?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [activeTab]);
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleSelect = (tab: NavTab) => {
+    setMenuOpen(false);
+    onSelectTab(tab);
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-12 items-center justify-between gap-2 sm:h-16 sm:gap-4">
-          {/* Brand */}
-          <button
-            type="button"
-            onClick={() => onSelectTab('overview')}
-            className="flex items-center gap-2.5 text-left focus:outline-none"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm sm:h-9 sm:w-9 sm:rounded-xl">
-              <Activity className="h-4 w-4 text-emerald-400 sm:h-5 sm:w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900">WaterGauge</span>
-                <span className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600 sm:inline-block">
-                  Liquidity Monitor
-                </span>
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-6">
+        <div className="flex h-14 items-center justify-between gap-2 sm:gap-4">
+          {/* Left: Brand + Left Dropdown Page Switcher */}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => handleSelect('overview')}
+              className="flex shrink-0 items-center gap-2 text-left focus:outline-none"
+              aria-label="返回总览驾驶舱"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white shadow-sm">
+                <Activity className="h-4 w-4 text-emerald-400" />
               </div>
-              <p className="hidden text-xs text-slate-500 sm:block">美元 · 美股 · A股流动性研报观测站</p>
-            </div>
-          </button>
+              <span className="hidden text-base font-bold tracking-tight text-slate-900 sm:inline">
+                WaterGauge
+              </span>
+            </button>
 
-          {/* Status Pill */}
-          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+
+            {/* Left-side Dropdown Switcher */}
+            <div ref={menuRef} className="relative min-w-0">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="切换观测页面"
+                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-100 sm:gap-2 sm:px-3 sm:text-sm"
+              >
+                <CurrentIcon className="h-4 w-4 shrink-0 text-slate-700" />
+                <span className="truncate">{currentItem.label}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform duration-150 ${
+                    menuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="页面导航"
+                  className="absolute top-full left-0 z-50 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10 sm:w-72"
+                >
+                  <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    切换观测视图
+                  </div>
+                  <div className="space-y-0.5">
+                    {NAV_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleSelect(item.id)}
+                          className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                            active
+                              ? 'bg-slate-900 text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                active ? 'text-emerald-400' : 'text-slate-500'
+                              }`}
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold sm:text-sm">{item.label}</div>
+                              <div
+                                className={`truncate text-[11px] ${
+                                  active ? 'text-slate-300' : 'text-slate-400'
+                                }`}
+                              >
+                                {item.desc}
+                              </div>
+                            </div>
+                          </div>
+                          {active && <Check className="h-4 w-4 shrink-0 text-emerald-400" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 px-2.5 pt-2 pb-1 text-[11px] text-slate-500 sm:hidden">
+                    <span>状态图例</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                      <span>宽松</span>
+                      <span className="text-slate-300">/</span>
+                      <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
+                      <span>收紧</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Status Pills */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 md:flex">
               <span
                 className={`h-2 w-2 rounded-full ${allHealthy ? 'bg-emerald-500' : 'bg-amber-500'}`}
@@ -75,13 +189,13 @@ export function Navbar({
               <span className="text-slate-300">|</span>
               <span className="tabular-nums">截止 {cutoffDate}</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 md:hidden">
+            <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 md:hidden">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${allHealthy ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
               <span className="tabular-nums">截止 {shortCutoff}</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 sm:px-2.5 sm:py-1 sm:text-[11px]">
+            <div className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 sm:flex">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" title="宽松" />
               <span>宽松</span>
               <span className="mx-0.5 text-slate-300">/</span>
@@ -89,42 +203,6 @@ export function Navbar({
               <span>收紧</span>
             </div>
           </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="relative">
-          <nav className="-mb-px flex gap-1 overflow-x-auto pb-0.5 pr-6 scrollbar-none sm:pr-0" aria-label="主导航">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  ref={(el) => {
-                    tabRefs.current[item.id] = el;
-                  }}
-                  type="button"
-                  onClick={() => onSelectTab(item.id)}
-                  className={`group flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors sm:px-3.5 sm:py-2.5 sm:text-sm ${
-                    active
-                      ? 'border-slate-900 text-slate-900'
-                      : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 ${
-                      active ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white via-white/80 to-transparent md:hidden"
-          />
         </div>
       </div>
     </header>

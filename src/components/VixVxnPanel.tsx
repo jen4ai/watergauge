@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import * as echarts from 'echarts';
 import { GitCompareArrows } from 'lucide-react';
+import { echarts, type ECharts } from '../lib/echarts';
 import type { VixVxnAnalysis } from '../types/liquidity';
 import { formatSigned, quadrantMeta } from '../utils/format';
 
@@ -10,7 +10,7 @@ interface VixVxnPanelProps {
 
 export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
   const chartRef = useRef<HTMLDivElement | null>(null);
-  const instanceRef = useRef<echarts.ECharts | null>(null);
+  const instanceRef = useRef<ECharts | null>(null);
   const [isCompact, setIsCompact] = useState(false);
   const qMeta = quadrantMeta(analysis.quadrant);
 
@@ -68,7 +68,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
 
     chart.setOption(
       {
-        animationDuration: 300,
+        animationDuration: isCompact ? 120 : 280,
         axisPointer: { link: [{ xAxisIndex: 'all' }] },
         tooltip: {
           trigger: 'axis',
@@ -166,6 +166,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             yAxisIndex: 0,
             data: vixVals,
             showSymbol: false,
+            sampling: 'lttb',
             lineStyle: { width: 2, color: '#0F172A' },
             itemStyle: { color: '#0F172A' },
             markArea: markAreas.length > 0 ? { silent: true, data: markAreas as any } : undefined,
@@ -177,6 +178,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             yAxisIndex: 0,
             data: vxnVals,
             showSymbol: false,
+            sampling: 'lttb',
             lineStyle: { width: 2.1, color: '#4F46E5' },
             itemStyle: { color: '#4F46E5' },
           },
@@ -302,3 +304,5 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
     </section>
   );
 }
+
+export default VixVxnPanel;

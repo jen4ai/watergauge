@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, FileText, GitCompareArrows, TrendingDown, TrendingUp } from 'lucide-react';
 import { BENCHMARKS, MARKET_META } from '../config/indicators';
 import type { ManifestData, MarketId, SeriesPoint, WeeklyReport } from '../types/liquidity';
 import { formatSigned, quadrantMeta, statusMeta } from '../utils/format';
-import { LiquidityChart, TIME_RANGE_OPTIONS, type TimeRangeKey } from './LiquidityChart';
+import { TIME_RANGE_OPTIONS, type TimeRangeKey } from '../utils/timeRange';
 import type { NavTab } from './Navbar';
+
+const LiquidityChart = lazy(() => import('./LiquidityChart'));
 
 interface OverviewPageProps {
   manifest: ManifestData;
@@ -19,8 +21,31 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
   const [sp500Series, setSp500Series] = useState<SeriesPoint[]>([]);
   const [cnTurnoverSeries, setCnTurnoverSeries] = useState<SeriesPoint[]>([]);
   const [csi300Series, setCsi300Series] = useState<SeriesPoint[]>([]);
+  const [chartsVisible, setChartsVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+  const chartsSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (chartsVisible) return;
+    const el = chartsSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setChartsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setChartsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [chartsVisible]);
+
+  useEffect(() => {
+    if (!chartsVisible) return;
     let active = true;
     Promise.all([
       loadSeries('usd_net_liquidity'),
@@ -39,7 +64,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
     return () => {
       active = false;
     };
-  }, [loadSeries]);
+  }, [chartsVisible, loadSeries]);
 
   return (
     <div className="space-y-6">
@@ -234,7 +259,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
       )}
 
       {/* Cross-Market Dual Charts */}
-      <section className="space-y-3">
+      <section ref={chartsSectionRef} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-slate-900">跨市场核心流动性 vs 基准指数联动</h2>
@@ -271,18 +296,24 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
                 详情
               </button>
             </div>
-            <LiquidityChart
-              title="美联储净流动性"
-              seriesName="Fed 净流动性"
-              unit="十亿美元"
-              decimals={1}
-              points={usdLiqSeries}
-              lineColor="#0D9488"
-              benchmarkName="S&P 500"
-              benchmarkPoints={sp500Series}
-              range={range}
-              height={310}
-            />
+            {chartsVisible ? (
+              <Suspense fallback={<div className="h-[260px] w-full animate-pulse rounded-xl bg-slate-100/80 sm:h-[310px]" />}>
+                <LiquidityChart
+                  title="美联储净流动性"
+                  seriesName="Fed 净流动性"
+                  unit="十亿美元"
+                  decimals={1}
+                  points={usdLiqSeries}
+                  lineColor="#0D9488"
+                  benchmarkName="S&P 500"
+                  benchmarkPoints={sp500Series}
+                  range={range}
+                  height={310}
+                />
+              </Suspense>
+            ) : (
+              <div className="h-[260px] w-full animate-pulse rounded-xl bg-slate-100/80 sm:h-[310px]" />
+            )}
           </div>
 
           <div className="research-card p-3.5 sm:p-5">
@@ -299,22 +330,28 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
                 详情
               </button>
             </div>
-            <LiquidityChart
-              title="A股两市成交额"
-              seriesName="两市成交额"
-              unit="亿元"
-              decimals={0}
-              points={cnTurnoverSeries}
-              lineColor="#059669"
-              benchmarkName="沪深300"
-              benchmarkPoints={csi300Series}
-              referenceLines={[
-                { value: 8000, label: '8000亿警戒', color: '#DC2626' },
-                { value: 15000, label: '1.5万亿活跃', color: '#059669' },
-              ]}
-              range={range}
-              height={310}
-            />
+            {chartsVisible ? (
+              <Suspense fallback={<div className="h-[260px] w-full animate-pulse rounded-xl bg-slate-100/80 sm:h-[310px]" />}>
+                <LiquidityChart
+                  title="A股两市成交额"
+                  seriesName="两市成交额"
+                  unit="亿元"
+                  decimals={0}
+                  points={cnTurnoverSeries}
+                  lineColor="#059669"
+                  benchmarkName="沪深300"
+                  benchmarkPoints={csi300Series}
+                  referenceLines={[
+                    { value: 8000, label: '8000亿警戒', color: '#DC2626' },
+                    { value: 15000, label: '1.5万亿活跃', color: '#059669' },
+                  ]}
+                  range={range}
+                  height={310}
+                />
+              </Suspense>
+            ) : (
+              <div className="h-[260px] w-full animate-pulse rounded-xl bg-slate-100/80 sm:h-[310px]" />
+            )}
           </div>
         </div>
       </section>

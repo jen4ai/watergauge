@@ -317,7 +317,7 @@ async function main() {
     vixVxn,
   };
 
-  await fs.writeFile(MANIFEST_PATH, JSON.stringify(manifest, null, 2), 'utf8');
+  await fs.writeFile(MANIFEST_PATH, JSON.stringify(manifest), 'utf8');
 
   // 5. Generate and upsert weekly report archive
   let existingReports: WeeklyReport[] = [];
@@ -331,7 +331,7 @@ async function main() {
 
   const currentReport = generateWeeklyReport(manifest, seriesMap);
   const updatedReports = upsertWeeklyReports(existingReports, currentReport);
-  await fs.writeFile(WEEKLY_REPORTS_PATH, JSON.stringify(updatedReports, null, 2), 'utf8');
+  await fs.writeFile(WEEKLY_REPORTS_PATH, JSON.stringify(updatedReports), 'utf8');
 
   console.log('\nPipeline Summary:');
   console.log(`- Healthy indicators: ${healthyCount}/${INDICATORS.length}`);

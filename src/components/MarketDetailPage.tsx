@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BookOpen, Layers } from 'lucide-react';
 import { BENCHMARKS, INDICATOR_MAP, INDICATORS, MARKET_META } from '../config/indicators';
 import type { BenchmarkId, ManifestData, MarketId, SeriesPoint } from '../types/liquidity';
 import { formatSigned, formatValue, statusMeta } from '../utils/format';
-import { LiquidityChart, TIME_RANGE_OPTIONS, type TimeRangeKey } from './LiquidityChart';
+import { TIME_RANGE_OPTIONS, type TimeRangeKey } from '../utils/timeRange';
 import { Sparkline } from './Sparkline';
-import { VixVxnPanel } from './VixVxnPanel';
+
+const LiquidityChart = lazy(() => import('./LiquidityChart'));
+const VixVxnPanel = lazy(() => import('./VixVxnPanel'));
 
 interface MarketDetailPageProps {
   marketId: MarketId;
@@ -215,7 +217,7 @@ export function MarketDetailPage({
       </div>
 
       {/* Main Interactive Dual-Axis Chart + Editorial Guide */}
-      <section ref={chartSectionRef} className="grid scroll-mt-24 gap-4 sm:scroll-mt-28 lg:grid-cols-3">
+      <section ref={chartSectionRef} className="grid scroll-mt-20 gap-4 lg:grid-cols-3">
         <div className="research-card p-3.5 sm:p-5 lg:col-span-2">
           <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -274,19 +276,21 @@ export function MarketDetailPage({
           </div>
 
           <div className="mt-4">
-            <LiquidityChart
-              title={activeMeta.name}
-              seriesName={activeMeta.shortName}
-              unit={activeMeta.unit}
-              decimals={activeMeta.decimals}
-              points={seriesPoints}
-              lineColor={activeStatus.color}
-              benchmarkName={showBenchmark ? BENCHMARKS[benchmarkId].shortName : undefined}
-              benchmarkPoints={showBenchmark ? benchPoints : null}
-              referenceLines={activeMeta.referenceLines}
-              range={range}
-              height={370}
-            />
+            <Suspense fallback={<div className="h-[260px] w-full animate-pulse rounded-xl bg-slate-100/80 sm:h-[370px]" />}>
+              <LiquidityChart
+                title={activeMeta.name}
+                seriesName={activeMeta.shortName}
+                unit={activeMeta.unit}
+                decimals={activeMeta.decimals}
+                points={seriesPoints}
+                lineColor={activeStatus.color}
+                benchmarkName={showBenchmark ? BENCHMARKS[benchmarkId].shortName : undefined}
+                benchmarkPoints={showBenchmark ? benchPoints : null}
+                referenceLines={activeMeta.referenceLines}
+                range={range}
+                height={370}
+              />
+            </Suspense>
           </div>
         </div>
 
@@ -335,7 +339,11 @@ export function MarketDetailPage({
       </section>
 
       {/* Dedicated VIX vs VXN Panel on US Equity page */}
-      {marketId === 'us_equity' && manifest.vixVxn && <VixVxnPanel analysis={manifest.vixVxn} />}
+      {marketId === 'us_equity' && manifest.vixVxn && (
+        <Suspense fallback={<div className="research-card h-[420px] w-full animate-pulse bg-slate-100/80" />}>
+          <VixVxnPanel analysis={manifest.vixVxn} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,11 +1,28 @@
-import { useState } from 'react';
-import { MarketDetailPage } from './components/MarketDetailPage';
+import { lazy, Suspense, useState } from 'react';
 import { Navbar, type NavTab } from './components/Navbar';
 import { OverviewPage } from './components/OverviewPage';
-import { ReviewMatrixPage } from './components/ReviewMatrixPage';
-import { WeeklyReportPage } from './components/WeeklyReportPage';
 import { useLiquidityData } from './hooks/useLiquidityData';
 import { formatSyncTime } from './utils/format';
+
+const MarketDetailPage = lazy(() =>
+  import('./components/MarketDetailPage').then((m) => ({ default: m.MarketDetailPage }))
+);
+const ReviewMatrixPage = lazy(() =>
+  import('./components/ReviewMatrixPage').then((m) => ({ default: m.ReviewMatrixPage }))
+);
+const WeeklyReportPage = lazy(() =>
+  import('./components/WeeklyReportPage').then((m) => ({ default: m.WeeklyReportPage }))
+);
+
+function PageLoadingFallback() {
+  return (
+    <div className="research-card space-y-3 p-6">
+      <div className="h-5 w-44 animate-pulse rounded bg-slate-200" />
+      <div className="h-4 w-72 max-w-full animate-pulse rounded bg-slate-100" />
+      <div className="mt-4 h-64 w-full animate-pulse rounded-xl bg-slate-100/80" />
+    </div>
+  );
+}
 
 export function App() {
   const { manifest, weeklyReports, loading, error, loadSeries } = useLiquidityData();
@@ -65,20 +82,26 @@ export function App() {
         )}
 
         {(activeTab === 'usd' || activeTab === 'us_equity' || activeTab === 'cn_equity') && (
-          <MarketDetailPage
-            marketId={activeTab}
-            manifest={manifest}
-            selectedIndicatorId={focusedIndicatorId}
-            loadSeries={loadSeries}
-          />
+          <Suspense fallback={<PageLoadingFallback />}>
+            <MarketDetailPage
+              marketId={activeTab}
+              manifest={manifest}
+              selectedIndicatorId={focusedIndicatorId}
+              loadSeries={loadSeries}
+            />
+          </Suspense>
         )}
 
         {activeTab === 'matrix' && (
-          <ReviewMatrixPage manifest={manifest} onNavigate={handleNavigate} />
+          <Suspense fallback={<PageLoadingFallback />}>
+            <ReviewMatrixPage manifest={manifest} onNavigate={handleNavigate} />
+          </Suspense>
         )}
 
         {activeTab === 'weekly' && (
-          <WeeklyReportPage reports={weeklyReports} onNavigate={handleNavigate} />
+          <Suspense fallback={<PageLoadingFallback />}>
+            <WeeklyReportPage reports={weeklyReports} onNavigate={handleNavigate} />
+          </Suspense>
         )}
       </main>
 
