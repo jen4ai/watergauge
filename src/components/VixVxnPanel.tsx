@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import { GitCompareArrows } from 'lucide-react';
 import type { VixVxnAnalysis } from '../types/liquidity';
@@ -11,7 +11,35 @@ interface VixVxnPanelProps {
 export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
   const chartRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
+  const [isCompact, setIsCompact] = useState(false);
   const qMeta = quadrantMeta(analysis.quadrant);
+
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+
+    const syncWidth = (width: number) => {
+      if (width > 0) {
+        setIsCompact(width < 420);
+      }
+      instanceRef.current?.resize();
+    };
+
+    syncWidth(el.clientWidth);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width ?? el.clientWidth;
+        syncWidth(w);
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    const handleResize = () => syncWidth(el.clientWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     if (!chartRef.current) return;
@@ -44,20 +72,43 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
         axisPointer: { link: [{ xAxisIndex: 'all' }] },
         tooltip: {
           trigger: 'axis',
+          confine: true,
           backgroundColor: 'rgba(255, 255, 255, 0.97)',
           borderColor: '#E2E8F0',
           borderWidth: 1,
-          textStyle: { color: '#0F172A', fontSize: 12 },
+          ...(isCompact
+            ? {
+                padding: [6, 8],
+                textStyle: { color: '#0F172A', fontSize: 11 },
+                extraCssText: 'max-width: 240px; white-space: normal;',
+              }
+            : {
+                textStyle: { color: '#0F172A', fontSize: 12 },
+              }),
         },
-        legend: {
-          top: 0,
-          left: 'center',
-          textStyle: { color: '#475569', fontSize: 12 },
-        },
-        grid: [
-          { left: 52, right: 20, top: 48, height: '44%' },
-          { left: 52, right: 20, top: '69%', height: '21%' },
-        ],
+        legend: isCompact
+          ? {
+              top: 0,
+              left: 'center',
+              itemWidth: 10,
+              itemHeight: 6,
+              itemGap: 8,
+              textStyle: { color: '#475569', fontSize: 10 },
+            }
+          : {
+              top: 0,
+              left: 'center',
+              textStyle: { color: '#475569', fontSize: 12 },
+            },
+        grid: isCompact
+          ? [
+              { left: 36, right: 10, top: 62, height: '38%' },
+              { left: 36, right: 10, top: '68%', height: '22%' },
+            ]
+          : [
+              { left: 52, right: 20, top: 48, height: '44%' },
+              { left: 52, right: 20, top: '69%', height: '21%' },
+            ],
         xAxis: [
           {
             type: 'category',
@@ -72,7 +123,17 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             gridIndex: 1,
             data: dates,
             boundaryGap: true,
-            axisLabel: { color: '#64748B', fontSize: 11 },
+            axisLabel: {
+              color: '#64748B',
+              fontSize: isCompact ? 10 : 11,
+              hideOverlap: true,
+              ...(isCompact
+                ? {
+                    formatter: (val: string) =>
+                      val.length >= 10 ? val.slice(2, 7).replace('-', '/') : val,
+                  }
+                : {}),
+            },
             axisLine: { lineStyle: { color: '#E2E8F0' } },
           },
         ],
@@ -82,18 +143,19 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             gridIndex: 0,
             scale: true,
             name: '波动率指数',
-            nameTextStyle: { color: '#64748B', fontSize: 11, align: 'left' },
+            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
             splitLine: { lineStyle: { color: '#F1F5F9' } },
-            axisLabel: { color: '#64748B', fontSize: 11 },
+            axisLabel: { color: '#64748B', fontSize: isCompact ? 10 : 11 },
           },
           {
             type: 'value',
             gridIndex: 1,
             scale: true,
             name: 'VXN-VIX 利差',
-            nameTextStyle: { color: '#64748B', fontSize: 11, align: 'left' },
+            ...(isCompact ? { splitNumber: 3 } : {}),
+            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
             splitLine: { lineStyle: { color: '#F1F5F9' } },
-            axisLabel: { color: '#64748B', fontSize: 11 },
+            axisLabel: { color: '#64748B', fontSize: isCompact ? 10 : 11 },
           },
         ],
         series: [
@@ -138,7 +200,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
                   label: {
                     formatter: `90%分位 (${analysis.spreadThreshold90})`,
                     color: '#B45309',
-                    fontSize: 10,
+                    fontSize: isCompact ? 9 : 10,
                     position: 'insideEndTop',
                   },
                 },
@@ -150,10 +212,9 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
       true
     );
 
-    const handleResize = () => chart.resize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [analysis]);
+    const rafId = requestAnimationFrame(() => chart.resize());
+    return () => cancelAnimationFrame(rafId);
+  }, [analysis, isCompact]);
 
   useEffect(() => {
     return () => {
@@ -163,7 +224,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
   }, []);
 
   return (
-    <section className="research-card p-5 sm:p-6">
+    <section className="research-card p-3.5 sm:p-6">
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -183,35 +244,35 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VIX 最新 / 5日变动</div>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
             <span className="text-lg font-bold text-slate-900">{analysis.vix.toFixed(2)}</span>
             <span className="text-xs font-medium text-slate-600">{formatSigned(analysis.vixDelta5d, 2)}</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN 最新 / 5日变动</div>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
             <span className="text-lg font-bold text-indigo-700">{analysis.vxn.toFixed(2)}</span>
             <span className="text-xs font-medium text-slate-600">{formatSigned(analysis.vxnDelta5d, 2)}</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN - VIX 利差</div>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
             <span className="text-lg font-bold text-slate-900">{analysis.spread.toFixed(2)}</span>
             <span className="text-xs text-slate-500">3年分位 {analysis.spreadPercentile3y}%</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN / VIX 比值</div>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
             <span className="text-lg font-bold text-slate-900">{analysis.ratio.toFixed(3)}</span>
             <span className="text-xs text-slate-500">科技波动倍率</span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:col-span-1">
           <div className="text-[11px] font-medium text-slate-500">20日日变动相关性</div>
-          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
             <span className="text-lg font-bold text-slate-900">
               {analysis.corr20d !== null ? analysis.corr20d.toFixed(3) : '--'}
             </span>
@@ -224,7 +285,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
 
       {/* Dual Chart */}
       <div className="mt-4">
-        <div ref={chartRef} className="h-[360px] w-full" />
+        <div ref={chartRef} style={{ height: isCompact ? 320 : 360 }} className="w-full" />
       </div>
 
       {/* Research Interpretation */}

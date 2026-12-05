@@ -33,16 +33,16 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
 
   return (
     <div className="space-y-5">
-      <section className="research-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <section className="research-card flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
         <div>
           <h1 className="text-xl font-bold text-slate-900">全市场周期复盘热力矩阵</h1>
           <p className="mt-1 text-sm text-slate-600">
-            一屏对比 20 项核心指标的最新水位、1D / 1W / 1M 边际变化及近 3 年宽松分位（点击任意行直达交互式图表）
+            一屏对比 20 项核心指标的最新水位、1D / 1W / 1M 边际变化及近 3 年宽松分位（点击任意指标直达交互式图表）
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-1 scrollbar-none">
             {(
               [
                 ['all', '全部 (20)'],
@@ -55,7 +55,7 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                 key={val}
                 type="button"
                 onClick={() => setFilter(val)}
-                className={`rounded-lg px-3 py-1 text-xs font-medium ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:py-1 ${
                   filter === val ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -71,7 +71,7 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                 prev === 'market' ? 'percentile_asc' : prev === 'percentile_asc' ? 'percentile_desc' : 'market'
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:py-1.5"
           >
             <ArrowUpDown className="h-3.5 w-3.5" />
             <span>
@@ -85,7 +85,83 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
         </div>
       </section>
 
-      <section className="research-card overflow-hidden">
+      {/* Mobile Card List */}
+      <section className="space-y-3 md:hidden">
+        {rows.map(({ meta, snap }) => {
+          if (!snap) return null;
+          const sMeta = statusMeta(snap.status);
+          const mName = MARKET_META[meta.marketId].shortName;
+
+          return (
+            <button
+              key={meta.id}
+              type="button"
+              onClick={() => onNavigate(meta.marketId, meta.id)}
+              className="research-card w-full p-4 text-left transition-colors active:bg-slate-50"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                      {mName}
+                    </span>
+                    <span className="truncate text-sm font-bold text-slate-900">{meta.shortName}</span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-400 tabular-nums">
+                    {meta.frequency} · {meta.easingDirection === 'up' ? '↑宽松' : '↓宽松'} · {snap.latestDate}
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sMeta.bgClass} ${sMeta.textClass} ${sMeta.borderClass}`}
+                >
+                  {sMeta.label}
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-baseline gap-1.5 tabular-nums">
+                <span className="text-2xl font-bold text-slate-900">
+                  {formatValue(snap.latestValue, meta.decimals)}
+                </span>
+                <span className="text-xs text-slate-500">{meta.unit}</span>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-center text-xs tabular-nums">
+                <div>
+                  <div className="text-[10px] text-slate-400">1日</div>
+                  <div className="font-medium text-slate-700">{formatSigned(snap.delta1d, meta.decimals)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-400">1周</div>
+                  <div className="font-semibold text-slate-900">{formatSigned(snap.delta1w, meta.decimals)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-400">1月</div>
+                  <div className="font-medium text-slate-700">{formatSigned(snap.delta1m, meta.decimals)}</div>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <div className="mb-1 flex items-center justify-between text-xs tabular-nums">
+                  <span className="text-slate-500">3年宽松分位</span>
+                  <span className="font-semibold text-slate-800">{snap.easingPercentile3y}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${snap.easingPercentile3y}%`,
+                      backgroundColor: sMeta.barColor,
+                    }}
+                  />
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* Desktop Table */}
+      <section className="research-card hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             <thead>

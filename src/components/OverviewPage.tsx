@@ -45,7 +45,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
     <div className="space-y-6">
       {/* Alert Banner */}
       {manifest.alerts.length > 0 && (
-        <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+        <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -83,7 +83,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
 
       {/* Weekly Brief Summary Strip */}
       {latestReport && (
-        <section className="research-card p-5">
+        <section className="research-card p-4 sm:p-5">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
               key={scoreObj.marketId}
               type="button"
               onClick={() => onNavigate(scoreObj.marketId as MarketId)}
-              className="research-card research-card-hover flex flex-col justify-between p-5 text-left"
+              className="research-card research-card-hover flex flex-col justify-between p-4 text-left sm:p-5"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -203,7 +203,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
 
       {/* VIX vs VXN Quick Monitor Card */}
       {manifest.vixVxn && (
-        <section className="research-card p-5">
+        <section className="research-card p-4 sm:p-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -246,7 +246,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:px-2.5 sm:py-1 ${
                   range === r ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -257,7 +257,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="research-card p-5">
+          <div className="research-card p-3.5 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">美联储净流动性 vs 标普 500</h3>
@@ -285,7 +285,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
             />
           </div>
 
-          <div className="research-card p-5">
+          <div className="research-card p-3.5 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">A股两市成交额 vs 沪深 300</h3>

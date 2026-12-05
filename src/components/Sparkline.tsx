@@ -11,40 +11,51 @@ export function Sparkline({ points, color, height = 34 }: SparklineProps) {
     return <div style={{ height }} className="w-full rounded bg-slate-50" />;
   }
 
-  const width = 120;
-  const pad = 2;
+  const width = 100;
+  const padX = 2;
+  const padY = 3;
   const values = points.map((p) => p[1]);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
 
   const coords = values.map((v, i) => {
-    const x = pad + (i / (values.length - 1)) * (width - pad * 2);
-    const y = height - pad - ((v - min) / span) * (height - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
+    const x = padX + (i / (values.length - 1)) * (width - padX * 2);
+    const y = height - padY - ((v - min) / span) * (height - padY * 2);
+    return [x, y] as const;
   });
 
-  const lastX = coords[coords.length - 1].split(',')[0];
-  const lastY = coords[coords.length - 1].split(',')[1];
-  const areaCoords = `${pad},${height - pad} ${coords.join(' ')} ${width - pad},${height - pad}`;
+  const pointStr = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const [lastX, lastY] = coords[coords.length - 1];
+  const areaCoords = `${padX},${height - padY} ${pointStr} ${width - padX},${height - padY}`;
 
   return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="w-full overflow-visible"
-      style={{ height }}
-      preserveAspectRatio="none"
-    >
-      <polygon points={areaCoords} fill={color} fillOpacity={0.09} />
-      <polyline
-        fill="none"
-        stroke={color}
-        strokeWidth={1.75}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={coords.join(' ')}
+    <div className="relative w-full" style={{ height }}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-full w-full"
+        preserveAspectRatio="none"
+      >
+        <polygon points={areaCoords} fill={color} fillOpacity={0.09} />
+        <polyline
+          fill="none"
+          stroke={color}
+          strokeWidth={1.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          points={pointStr}
+        />
+      </svg>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          left: `${lastX}%`,
+          top: `${(lastY / height) * 100}%`,
+          backgroundColor: color,
+        }}
       />
-      <circle cx={lastX} cy={lastY} r={2.3} fill={color} />
-    </svg>
+    </div>
   );
 }

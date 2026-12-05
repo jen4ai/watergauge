@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import type { SeriesPoint } from '../types/liquidity';
 
@@ -35,6 +35,13 @@ function alignBenchmarkToTarget(targetDates: string[], benchmark: SeriesPoint[])
   });
 }
 
+function formatCompactAxis(val: number): string {
+  const abs = Math.abs(val);
+  if (abs >= 10000) return `${(val / 1000).toFixed(0)}k`;
+  if (abs >= 1000) return `${Number((val / 1000).toFixed(1))}k`;
+  return `${Number(val.toFixed(2))}`;
+}
+
 interface LiquidityChartProps {
   title: string;
   seriesName: string;
@@ -63,6 +70,9 @@ export function LiquidityChart({
 }: LiquidityChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
+  const [isCompact, setIsCompact] = useState(false);
+
+  const effectiveHeight = isCompact ? Math.min(height, 260) : height;
 
   const sliced = useMemo(() => filterPointsByRange(points, range), [points, range]);
 
@@ -73,6 +83,33 @@ export function LiquidityChart({
       benchmarkPoints
     );
   }, [sliced, benchmarkPoints]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const syncWidth = (width: number) => {
+      if (width > 0) {
+        setIsCompact(width < 420);
+      }
+      chartRef.current?.resize();
+    };
+
+    syncWidth(el.clientWidth);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width ?? el.clientWidth;
+        syncWidth(w);
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    const handleResize = () => syncWidth(el.clientWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -92,7 +129,7 @@ export function LiquidityChart({
       label: {
         formatter: r.label,
         color: r.color ?? '#64748B',
-        fontSize: 11,
+        fontSize: isCompact ? 10 : 11,
         position: 'insideEndTop' as const,
       },
     }));
@@ -133,13 +170,24 @@ export function LiquidityChart({
     chart.setOption(
       {
         animationDuration: 280,
-        grid: { left: 56, right: hasBenchmark ? 58 : 20, top: 52, bottom: 32 },
+        grid: isCompact
+          ? { left: 42, right: hasBenchmark ? 44 : 12, top: 48, bottom: 26 }
+          : { left: 56, right: hasBenchmark ? 58 : 20, top: 52, bottom: 32 },
         tooltip: {
           trigger: 'axis',
+          confine: true,
           backgroundColor: 'rgba(255, 255, 255, 0.97)',
           borderColor: '#E2E8F0',
           borderWidth: 1,
-          textStyle: { color: '#0F172A', fontSize: 12 },
+          ...(isCompact
+            ? {
+                padding: [6, 8],
+                textStyle: { color: '#0F172A', fontSize: 11 },
+                extraCssText: 'max-width: 240px; white-space: normal;',
+              }
+            : {
+                textStyle: { color: '#0F172A', fontSize: 12 },
+              }),
           valueFormatter: (val: unknown) => {
             if (typeof val !== 'number') return '--';
             return val.toLocaleString('en-US', {
@@ -148,28 +196,56 @@ export function LiquidityChart({
             });
           },
         },
-        legend: {
-          top: 0,
-          left: 'center',
-          itemWidth: 14,
-          itemHeight: 8,
-          textStyle: { color: '#475569', fontSize: 12 },
-        },
+        legend: isCompact
+          ? {
+              top: 0,
+              left: 'center',
+              itemWidth: 10,
+              itemHeight: 6,
+              itemGap: 10,
+              textStyle: { color: '#475569', fontSize: 11 },
+            }
+          : {
+              top: 0,
+              left: 'center',
+              itemWidth: 14,
+              itemHeight: 8,
+              textStyle: { color: '#475569', fontSize: 12 },
+            },
         xAxis: {
           type: 'category',
           data: dates,
           boundaryGap: false,
           axisLine: { lineStyle: { color: '#E2E8F0' } },
-          axisLabel: { color: '#64748B', fontSize: 11 },
+          axisLabel: {
+            color: '#64748B',
+            fontSize: isCompact ? 10 : 11,
+            hideOverlap: true,
+            ...(isCompact
+              ? {
+                  formatter: (val: string) =>
+                    val.length >= 10
+                      ? range === '1M' || range === '3M'
+                        ? val.slice(5).replace('-', '/')
+                        : val.slice(2, 7).replace('-', '/')
+                      : val,
+                }
+              : {}),
+          },
         },
         yAxis: [
           {
             type: 'value',
             scale: true,
             name: unit,
-            nameTextStyle: { color: '#64748B', fontSize: 11, align: 'left' },
+            ...(isCompact ? { splitNumber: 4, nameGap: 10 } : {}),
+            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
             splitLine: { lineStyle: { color: '#F1F5F9' } },
-            axisLabel: { color: '#64748B', fontSize: 11 },
+            axisLabel: {
+              color: '#64748B',
+              fontSize: isCompact ? 10 : 11,
+              ...(isCompact ? { formatter: (val: number) => formatCompactAxis(val) } : {}),
+            },
           },
           ...(hasBenchmark
             ? [
@@ -177,9 +253,18 @@ export function LiquidityChart({
                   type: 'value' as const,
                   scale: true,
                   name: benchmarkName,
-                  nameTextStyle: { color: '#4F46E5', fontSize: 11, align: 'right' as const },
+                  ...(isCompact ? { splitNumber: 4, nameGap: 10 } : {}),
+                  nameTextStyle: {
+                    color: '#4F46E5',
+                    fontSize: isCompact ? 10 : 11,
+                    align: 'right' as const,
+                  },
                   splitLine: { show: false },
-                  axisLabel: { color: '#4F46E5', fontSize: 11 },
+                  axisLabel: {
+                    color: '#4F46E5',
+                    fontSize: isCompact ? 10 : 11,
+                    ...(isCompact ? { formatter: (val: number) => formatCompactAxis(val) } : {}),
+                  },
                 },
               ]
             : []),
@@ -189,12 +274,23 @@ export function LiquidityChart({
       true
     );
 
-    const handleResize = () => chart.resize();
-    window.addEventListener('resize', handleResize);
+    const rafId = requestAnimationFrame(() => chart.resize());
     return () => {
-      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(rafId);
     };
-  }, [sliced, alignedBenchmark, seriesName, unit, decimals, lineColor, benchmarkName, referenceLines]);
+  }, [
+    sliced,
+    alignedBenchmark,
+    seriesName,
+    unit,
+    decimals,
+    lineColor,
+    benchmarkName,
+    referenceLines,
+    isCompact,
+    range,
+    effectiveHeight,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -203,5 +299,5 @@ export function LiquidityChart({
     };
   }, []);
 
-  return <div ref={containerRef} style={{ height }} className="w-full" />;
+  return <div ref={containerRef} style={{ height: effectiveHeight }} className="w-full" />;
 }

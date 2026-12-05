@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Layers } from 'lucide-react';
 import { BENCHMARKS, INDICATOR_MAP, INDICATORS, MARKET_META } from '../config/indicators';
 import type { BenchmarkId, ManifestData, MarketId, SeriesPoint } from '../types/liquidity';
@@ -34,6 +34,8 @@ export function MarketDetailPage({
   const [benchmarkId, setBenchmarkId] = useState<BenchmarkId>(marketMeta.defaultBenchmark);
   const [seriesPoints, setSeriesPoints] = useState<SeriesPoint[]>([]);
   const [benchPoints, setBenchPoints] = useState<SeriesPoint[]>([]);
+  const kpiCardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const chartSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (selectedIndicatorId && INDICATOR_MAP[selectedIndicatorId]?.marketId === marketId) {
@@ -78,11 +80,31 @@ export function MarketDetailPage({
   const activeMeta = INDICATOR_MAP[activeId] ?? marketIndicators[0];
   const activeSnap = manifest.indicators[activeMeta.id];
   const activeStatus = activeSnap ? statusMeta(activeSnap.status) : statusMeta('neutral');
+  const activeIndex = Math.max(0, marketIndicators.findIndex((m) => m.id === activeMeta.id));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 640) return;
+    kpiCardRefs.current[activeId]?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeId]);
+
+  const handleSelectIndicator = (id: string) => {
+    setActiveId(id);
+    if (typeof window !== 'undefined' && window.innerWidth < 640 && chartSectionRef.current) {
+      const rect = chartSectionRef.current.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.62) {
+        chartSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Market Header */}
-      <section className="research-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <section className="research-card flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{marketMeta.name}专题监测</h1>
           <p className="mt-1 text-sm text-slate-600">{marketMeta.subtitle}</p>
@@ -112,22 +134,33 @@ export function MarketDetailPage({
       </section>
 
       {/* KPI Grid */}
-      <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {marketIndicators.map((meta) => {
-          const snap = manifest.indicators[meta.id];
-          if (!snap) return null;
-          const sMeta = statusMeta(snap.status);
-          const isSelected = meta.id === activeMeta.id;
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-slate-500 sm:hidden">
+          <span>点击卡片切换下方图表 · 左右滑动查看全部</span>
+          <span className="font-medium tabular-nums">
+            {activeIndex + 1} / {marketIndicators.length}
+          </span>
+        </div>
 
-          return (
-            <button
-              key={meta.id}
-              type="button"
-              onClick={() => setActiveId(meta.id)}
-              className={`research-card research-card-hover flex flex-col justify-between p-4 text-left ${
-                isSelected ? 'ring-2 ring-slate-900 border-slate-900' : ''
-              }`}
-            >
+        <section className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-3.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
+          {marketIndicators.map((meta) => {
+            const snap = manifest.indicators[meta.id];
+            if (!snap) return null;
+            const sMeta = statusMeta(snap.status);
+            const isSelected = meta.id === activeMeta.id;
+
+            return (
+              <button
+                key={meta.id}
+                ref={(el) => {
+                  kpiCardRefs.current[meta.id] = el;
+                }}
+                type="button"
+                onClick={() => handleSelectIndicator(meta.id)}
+                className={`research-card research-card-hover flex w-[74vw] max-w-[260px] shrink-0 snap-start flex-col justify-between p-3.5 text-left sm:w-auto sm:max-w-none sm:shrink sm:p-4 ${
+                  isSelected ? 'ring-2 ring-slate-900 border-slate-900' : ''
+                }`}
+              >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -175,14 +208,15 @@ export function MarketDetailPage({
                   </div>
                 </div>
               </div>
-            </button>
-          );
-        })}
-      </section>
+              </button>
+            );
+          })}
+        </section>
+      </div>
 
       {/* Main Interactive Dual-Axis Chart + Editorial Guide */}
-      <section className="grid gap-4 lg:grid-cols-3">
-        <div className="research-card p-5 lg:col-span-2">
+      <section ref={chartSectionRef} className="grid scroll-mt-24 gap-4 sm:scroll-mt-28 lg:grid-cols-3">
+        <div className="research-card p-3.5 sm:p-5 lg:col-span-2">
           <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -200,7 +234,7 @@ export function MarketDetailPage({
               <button
                 type="button"
                 onClick={() => setShowBenchmark((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium sm:px-2.5 sm:py-1 ${
                   showBenchmark
                     ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
                     : 'border-slate-200 bg-white text-slate-600'
@@ -213,7 +247,7 @@ export function MarketDetailPage({
                 <select
                   value={benchmarkId}
                   onChange={(e) => setBenchmarkId(e.target.value as BenchmarkId)}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base font-medium text-slate-700 sm:px-2 sm:py-1 sm:text-xs"
                 >
                   {(Object.keys(BENCHMARKS) as BenchmarkId[]).map((id) => (
                     <option key={id} value={id}>
@@ -228,7 +262,7 @@ export function MarketDetailPage({
                     key={r}
                     type="button"
                     onClick={() => setRange(r)}
-                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium sm:px-2 sm:py-0.5 ${
                       range === r ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -257,7 +291,7 @@ export function MarketDetailPage({
         </div>
 
         {/* Indicator Research Manual */}
-        <aside className="research-card flex flex-col justify-between p-5">
+        <aside className="research-card flex flex-col justify-between p-4 sm:p-5">
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <BookOpen className="h-4 w-4 text-slate-700" />

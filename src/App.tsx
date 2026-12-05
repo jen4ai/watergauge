@@ -54,7 +54,7 @@ export function App() {
         totalCount={manifest.totalIndicators}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
         {activeTab === 'overview' && (
           <OverviewPage
             manifest={manifest}
@@ -82,8 +82,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/70 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+      <footer className="border-t border-slate-200 bg-white/70 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-slate-500 sm:flex-row sm:px-6 sm:text-left">
           <div>
             WaterGauge · 纯静态免 Key 全球流动性跟踪站（FRED / Yahoo Finance / 东方财富公开数据）
           </div>
