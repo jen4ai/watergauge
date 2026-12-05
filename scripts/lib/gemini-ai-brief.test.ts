@@ -121,14 +121,14 @@ describe('Gemini AI Brief Generator', () => {
     expect(res1.searchQueries).toEqual(['2026-12-04 A股 收盘 跨境支付']);
     expect(res1.sources).toHaveLength(2);
 
-    // Case 2: First call with google_search returns 400 -> automatic plain retry on same model succeeds
+    // Case 2: First call with google_search returns 429 (search quota exhausted on free tier) -> automatic plain retry on same model succeeds
     let callCount2 = 0;
     const mockFetchSearchFallback: typeof fetch = async (_url, init) => {
       callCount2++;
       const body = JSON.parse(String(init?.body ?? '{}'));
       if (callCount2 === 1) {
         expect(body.tools).toBeDefined();
-        return new Response('search tool unsupported on free tier', { status: 400 });
+        return new Response('search quota exhausted', { status: 429 });
       }
       expect(body.tools).toBeUndefined();
       return new Response(

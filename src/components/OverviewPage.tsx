@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, FileText, GitCompareArrows, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowRight, FileText, Flame, GitCompareArrows, TrendingDown, TrendingUp } from 'lucide-react';
 import { BENCHMARKS, MARKET_META } from '../config/indicators';
+import type { CnSectorRotationData } from '../types/cnRotation';
 import type { ManifestData, MarketId, SeriesPoint, WeeklyReport } from '../types/liquidity';
 import { formatSigned, quadrantMeta, statusMeta } from '../utils/format';
 import { TIME_RANGE_OPTIONS, type TimeRangeKey } from '../utils/timeRange';
@@ -12,17 +13,32 @@ interface OverviewPageProps {
   manifest: ManifestData;
   latestReport: WeeklyReport | null;
   loadSeries: (id: string) => Promise<SeriesPoint[]>;
+  loadCnRotation?: () => Promise<CnSectorRotationData>;
   onNavigate: (tab: NavTab, indicatorId?: string) => void;
 }
 
-export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }: OverviewPageProps) {
+export function OverviewPage({ manifest, latestReport, loadSeries, loadCnRotation, onNavigate }: OverviewPageProps) {
   const [range, setRange] = useState<TimeRangeKey>('3Y');
+  const [cnRotation, setCnRotation] = useState<CnSectorRotationData | null>(null);
   const [usdLiqSeries, setUsdLiqSeries] = useState<SeriesPoint[]>([]);
   const [sp500Series, setSp500Series] = useState<SeriesPoint[]>([]);
   const [cnTurnoverSeries, setCnTurnoverSeries] = useState<SeriesPoint[]>([]);
   const [csi300Series, setCsi300Series] = useState<SeriesPoint[]>([]);
   const [chartsVisible, setChartsVisible] = useState(() => typeof IntersectionObserver === 'undefined');
   const chartsSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!loadCnRotation) return;
+    let active = true;
+    loadCnRotation()
+      .then((res) => {
+        if (active) setCnRotation(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [loadCnRotation]);
 
   useEffect(() => {
     if (chartsVisible) return;
@@ -257,6 +273,51 @@ export function OverviewPage({ manifest, latestReport, loadSeries, onNavigate }:
           </div>
         </section>
       )}
+
+      {/* A-Share Sector Rotation & Next-Day Strategy Quick Entry */}
+      <section className="research-card p-4 sm:p-5">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Flame className="h-4 w-4 text-red-600" />
+              <h3 className="text-sm font-bold text-slate-900">A股板块流动性轮动与次日策略</h3>
+              {cnRotation ? (
+                <>
+                  <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                    {cnRotation.sentiment.cycleLabel} · {cnRotation.sentiment.temperature} 分
+                  </span>
+                  <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
+                    {cnRotation.tradeDate}
+                  </span>
+                </>
+              ) : (
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+                  申万31行业 · 情绪周期 · 热门概念
+                </span>
+              )}
+            </div>
+            {cnRotation ? (
+              <p className="text-xs leading-relaxed text-slate-600">
+                短期强势 Top3：<strong className="text-slate-800">{cnRotation.strongSectors.slice(0, 3).map((s) => s.name).join(' / ')}</strong>
+                {' · '}
+                次日建议：<strong className="text-slate-800">{cnRotation.nextDayPlan.stanceLabel}</strong>（参考仓位 {cnRotation.nextDayPlan.suggestedPositionRange}）
+              </p>
+            ) : (
+              <p className="text-xs leading-relaxed text-slate-600">
+                覆盖申万 31 一级行业量价主力资金、短线情绪温度、热门概念 Top 6 规模与持续性评估及次日战术计划。
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('cn_rotation')}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100/70"
+          >
+            <span>进入板块轮动专题</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </section>
 
       {/* Cross-Market Dual Charts */}
       <section ref={chartsSectionRef} className="space-y-3">

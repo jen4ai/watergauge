@@ -8,7 +8,7 @@ import type {
 export const DEFAULT_GEMINI_MODELS = [
   'gemini-4-hydrogen',
   'gemini-3.8-flash',
-  'gemini-2.5-flash',
+  'gemini-3.5-flash-lite',
 ] as const;
 
 export function buildCnBriefPrompt(data: CnSectorRotationData, enableSearch: boolean): string {
@@ -348,8 +348,8 @@ export async function generateCnAiBrief(
 
       errors.push(`${model} (search HTTP ${res.status}): ${res.message}`);
 
-      // If search grounding itself is rejected on this key/tier (400/403), retry same model once without tools
-      if (res.status === 400 || res.status === 403) {
+      // If search grounding is rejected or search quota exhausted (400/403/429), retry same model once without tools
+      if (res.status === 400 || res.status === 403 || res.status === 429) {
         const plainPrompt = buildCnBriefPrompt(data, false);
         const fallbackRes = await callGeminiOnce({
           apiKey,

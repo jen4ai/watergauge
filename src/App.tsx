@@ -80,6 +80,7 @@ export function App() {
             manifest={manifest}
             latestReport={weeklyReports[0] ?? null}
             loadSeries={loadSeries}
+            loadCnRotation={loadCnRotation}
             onNavigate={handleNavigate}
           />
         )}
