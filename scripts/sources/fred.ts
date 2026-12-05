@@ -14,7 +14,7 @@ async function fetchWithRetry(url: string, retries = 2): Promise<string> {
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; FianceSight/1.0)',
+          'User-Agent': 'Mozilla/5.0 (compatible; WaterGauge/1.0)',
           Accept: 'text/csv,text/plain,*/*',
         },
       });

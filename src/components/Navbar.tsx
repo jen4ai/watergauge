@@ -45,7 +45,7 @@ export function Navbar({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900">FianceSight</span>
+                <span className="text-base font-bold tracking-tight text-slate-900">WaterGauge</span>
                 <span className="hidden rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600 sm:inline-block">
                   Liquidity Monitor
                 </span>

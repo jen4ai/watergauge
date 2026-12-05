@@ -30,7 +30,7 @@ export function WeeklyReportPage({ reports, onNavigate }: WeeklyReportPageProps)
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
                 <FileText className="h-3.5 w-3.5 text-emerald-400" />
-                FianceSight 流动性周报
+                WaterGauge 流动性周报
               </span>
               <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums">
                 <Calendar className="h-3.5 w-3.5" />

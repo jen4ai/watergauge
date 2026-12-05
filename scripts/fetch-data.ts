@@ -67,7 +67,7 @@ async function safeFetch<T>(label: string, fn: () => Promise<T>): Promise<T | nu
 
 async function main() {
   const startedAt = new Date().toISOString();
-  console.log(`FianceSight data pipeline started at ${startedAt}`);
+  console.log(`WaterGauge data pipeline started at ${startedAt}`);
   await fs.mkdir(SERIES_DIR, { recursive: true });
 
   // 1. Fetch shared base feeds concurrently

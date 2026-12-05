@@ -85,7 +85,7 @@ export function App() {
       <footer className="border-t border-slate-200 bg-white/70 py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
           <div>
-            FianceSight · 纯静态免 Key 全球流动性跟踪站（FRED / Yahoo Finance / 东方财富公开数据）
+            WaterGauge · 纯静态免 Key 全球流动性跟踪站（FRED / Yahoo Finance / 东方财富公开数据）
           </div>
           <div className="tabular-nums">
             上次同步：{formatSyncTime(manifest.generatedAt)} · 仅供投研监测参考，不构成投资建议
