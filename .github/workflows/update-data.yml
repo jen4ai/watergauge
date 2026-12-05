@@ -17,7 +17,7 @@ on:
         description: 'Force regenerate AI brief even for same tradeDate'
         required: false
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
