@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, FileText, Flame, GitCompareArrows, TrendingD
 import { BENCHMARKS, MARKET_META } from '../config/indicators';
 import type { CnSectorRotationData } from '../types/cnRotation';
 import type { ManifestData, MarketId, SeriesPoint, WeeklyReport } from '../types/liquidity';
-import { formatSigned, quadrantMeta, statusMeta } from '../utils/format';
+import { formatSigned, formatSyncTimeShort, quadrantMeta, statusMeta } from '../utils/format';
 import { TIME_RANGE_OPTIONS, type TimeRangeKey } from '../utils/timeRange';
 import type { NavTab } from './Navbar';
 
@@ -287,7 +287,7 @@ export function OverviewPage({ manifest, latestReport, loadSeries, loadCnRotatio
                     {cnRotation.sentiment.cycleLabel} · {cnRotation.sentiment.temperature} 分
                   </span>
                   <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums">
-                    {cnRotation.tradeDate}
+                    交易日 {cnRotation.tradeDate} · 更新 {formatSyncTimeShort(cnRotation.generatedAt)}
                   </span>
                 </>
               ) : (

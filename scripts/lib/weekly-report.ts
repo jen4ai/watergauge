@@ -13,6 +13,7 @@ import type {
   WeeklyReport,
 } from '../../src/types/liquidity.js';
 import { computeEasingPercentile } from './analytics.js';
+import { formatUtc8IsoMinute } from '../../src/utils/time.js';
 
 function getIsoWeekInfo(dateStr: string): { weekId: string; rangeLabel: string } {
   const d = new Date(`${dateStr}T00:00:00Z`);
@@ -389,7 +390,7 @@ export function generateWeeklyReport(
   return {
     weekId,
     dateRange: rangeLabel,
-    generatedAt: manifest.generatedAt,
+    generatedAt: formatUtc8IsoMinute(manifest.generatedAt),
     headline,
     executiveSummary,
     marketSnapshots: manifest.marketScores,

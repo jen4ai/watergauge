@@ -4,6 +4,7 @@ import type {
   CnAiDailyBrief,
   CnSectorRotationData,
 } from '../../src/types/cnRotation.js';
+import { formatUtc8IsoMinute } from '../../src/utils/time.js';
 
 export const DEFAULT_GEMINI_MODELS = [
   'gemini-4-hydrogen',
@@ -156,7 +157,7 @@ export function parseAndValidateAiBrief(
     }));
 
   return {
-    generatedAt: meta.generatedAt,
+    generatedAt: formatUtc8IsoMinute(meta.generatedAt),
     tradeDate: meta.tradeDate,
     model: meta.model,
     searchGrounded: meta.searchGrounded,
@@ -331,7 +332,7 @@ export async function generateCnAiBrief(
       if (res.ok) {
         try {
           return parseAndValidateAiBrief(res.data.text, {
-            generatedAt: new Date().toISOString(),
+            generatedAt: formatUtc8IsoMinute(new Date()),
             tradeDate: data.tradeDate,
             model,
             searchGrounded: res.data.searchGrounded,
@@ -362,7 +363,7 @@ export async function generateCnAiBrief(
         if (fallbackRes.ok) {
           try {
             return parseAndValidateAiBrief(fallbackRes.data.text, {
-              generatedAt: new Date().toISOString(),
+              generatedAt: formatUtc8IsoMinute(new Date()),
               tradeDate: data.tradeDate,
               model,
               searchGrounded: false,
@@ -391,7 +392,7 @@ export async function generateCnAiBrief(
       if (res.ok) {
         try {
           return parseAndValidateAiBrief(res.data.text, {
-            generatedAt: new Date().toISOString(),
+            generatedAt: formatUtc8IsoMinute(new Date()),
             tradeDate: data.tradeDate,
             model,
             searchGrounded: false,

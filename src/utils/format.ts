@@ -1,4 +1,5 @@
 import type { LiquidityStatus, OutlookBias, VixVxnQuadrant } from '../types/liquidity';
+import { formatUtc8Minute, formatUtc8ShortMinute } from './time';
 
 export function statusMeta(status: LiquidityStatus): {
   label: string;
@@ -143,17 +144,9 @@ export function formatSigned(value: number | null | undefined, decimals: number)
 }
 
 export function formatSyncTime(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-  } catch {
-    return iso;
-  }
+  return formatUtc8Minute(iso);
+}
+
+export function formatSyncTimeShort(iso: string): string {
+  return formatUtc8ShortMinute(iso);
 }

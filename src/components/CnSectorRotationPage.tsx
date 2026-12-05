@@ -29,7 +29,7 @@ import type {
   SentimentCycle,
   VolumePricePattern,
 } from '../types/cnRotation';
-import { formatSigned, formatSyncTime } from '../utils/format';
+import { formatSigned, formatSyncTime, formatSyncTimeShort } from '../utils/format';
 import type { NavTab } from './Navbar';
 
 const SectorRotationScatter = lazy(() => import('./SectorRotationScatter'));
@@ -251,7 +251,7 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
               A股板块流动性与轮动动向
             </span>
             <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums">
-              交易日 {data.tradeDate} · 申万一级 {data.healthySectors}/{data.totalSectors}
+              交易日 {data.tradeDate} · 申万一级 {data.healthySectors}/{data.totalSectors} · 更新 {formatSyncTimeShort(data.generatedAt)}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
               <span className="h-2 w-2 rounded-full bg-red-600" />

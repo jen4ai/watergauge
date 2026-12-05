@@ -72,6 +72,7 @@ describe('Gemini AI Brief Generator', () => {
       sources: [{ title: '财联社', url: 'https://www.cls.cn/' }],
     });
     expect(brief.headline).toBe(VALID_AI_PAYLOAD.headline);
+    expect(brief.generatedAt).toBe('2026-12-05T18:00+08:00');
     expect(brief.newTop3ConceptInsights).toHaveLength(1);
     expect(brief.sources).toHaveLength(1);
 
@@ -117,6 +118,7 @@ describe('Gemini AI Brief Generator', () => {
       fetchImpl: mockFetchSearch,
     });
     expect(res1.model).toBe('gemini-4-hydrogen');
+    expect(res1.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\+08:00$/);
     expect(res1.searchGrounded).toBe(true);
     expect(res1.searchQueries).toEqual(['2026-12-04 A股 收盘 跨境支付']);
     expect(res1.sources).toHaveLength(2);

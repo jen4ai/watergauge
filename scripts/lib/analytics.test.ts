@@ -125,6 +125,7 @@ describe('Liquidity analytics engine', () => {
 
     const report = generateWeeklyReport(manifest, seriesMap);
     expect(report.weekId).toMatch(/^\d{4}-W\d{2}$/);
+    expect(report.generatedAt).toBe('2026-11-25T20:00+08:00');
     expect(report.marketReviews).toHaveLength(3);
     expect(report.nextWeekOutlook).toHaveLength(3);
     expect(report.watchlist.length).toBeGreaterThanOrEqual(4);

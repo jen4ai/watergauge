@@ -23,6 +23,7 @@ import {
 } from './lib/analytics.js';
 import { buildCnSectorRotationData, type SectorRawInput } from './lib/cn-rotation.js';
 import { generateWeeklyReport, upsertWeeklyReports } from './lib/weekly-report.js';
+import { formatUtc8IsoMinute } from '../src/utils/time.js';
 import {
   fetchEmChina10YBondYield,
   fetchEmKline,
@@ -79,7 +80,7 @@ async function safeFetch<T>(label: string, fn: () => Promise<T>): Promise<T | nu
 }
 
 async function main() {
-  const startedAt = new Date().toISOString();
+  const startedAt = formatUtc8IsoMinute(new Date());
   console.log(`WaterGauge data pipeline started at ${startedAt}`);
   await fs.mkdir(SERIES_DIR, { recursive: true });
 

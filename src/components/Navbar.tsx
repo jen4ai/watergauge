@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { MarketId } from '../types/liquidity';
+import { formatSyncTime, formatSyncTimeShort } from '../utils/format';
 
 export type NavTab = 'overview' | MarketId | 'cn_rotation' | 'matrix' | 'weekly';
 
@@ -37,6 +38,7 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Activit
 export function Navbar({
   activeTab,
   onSelectTab,
+  generatedAt,
   cutoffDate,
   healthyCount,
   totalCount,
@@ -44,7 +46,6 @@ export function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const allHealthy = healthyCount === totalCount;
-  const shortCutoff = cutoffDate.length >= 10 ? cutoffDate.slice(5) : cutoffDate;
   const currentItem = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
   const CurrentIcon = currentItem.icon;
 
@@ -183,19 +184,29 @@ export function Navbar({
 
           {/* Right: Status Pills */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 md:flex">
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 lg:flex">
               <span
                 className={`h-2 w-2 rounded-full ${allHealthy ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
               <span>数据健康 {healthyCount}/{totalCount}</span>
               <span className="text-slate-300">|</span>
               <span className="tabular-nums">截止 {cutoffDate}</span>
+              <span className="text-slate-300">|</span>
+              <span className="tabular-nums">更新 {formatSyncTime(generatedAt)}</span>
+            </div>
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 md:flex lg:hidden">
+              <span
+                className={`h-2 w-2 rounded-full ${allHealthy ? 'bg-emerald-500' : 'bg-amber-500'}`}
+              />
+              <span>数据健康 {healthyCount}/{totalCount}</span>
+              <span className="text-slate-300">|</span>
+              <span className="tabular-nums">更新 {formatSyncTimeShort(generatedAt)}</span>
             </div>
             <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-600 md:hidden">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${allHealthy ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
-              <span className="tabular-nums">截止 {shortCutoff}</span>
+              <span className="tabular-nums">更新 {formatSyncTimeShort(generatedAt)}</span>
             </div>
             <div className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 sm:flex">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" title="宽松" />

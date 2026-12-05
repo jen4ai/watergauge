@@ -22,6 +22,7 @@ import type {
   VolumePricePattern,
 } from '../../src/types/cnRotation.js';
 import type { SeriesPoint } from '../../src/types/liquidity.js';
+import { formatUtc8IsoMinute } from '../../src/utils/time.js';
 import type {
   EmBoardFlowBar,
   EmBoardKlineBar,
@@ -1177,7 +1178,7 @@ export function buildCnSectorRotationData(params: {
   const nextDayPlan = generateNextDayPlan(macro, sentiment, sectors);
 
   return {
-    generatedAt: params.generatedAt,
+    generatedAt: formatUtc8IsoMinute(params.generatedAt),
     tradeDate: params.tradeDate,
     healthySectors: sectors.length,
     totalSectors: SHENWAN_31_SECTORS.length,
