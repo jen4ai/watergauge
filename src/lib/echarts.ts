@@ -1,5 +1,12 @@
 import * as echarts from 'echarts/core';
-import { BarChart, LineChart, type BarSeriesOption, type LineSeriesOption } from 'echarts/charts';
+import {
+  BarChart,
+  LineChart,
+  ScatterChart,
+  type BarSeriesOption,
+  type LineSeriesOption,
+  type ScatterSeriesOption,
+} from 'echarts/charts';
 import {
   AxisPointerComponent,
   GridComponent,
@@ -13,6 +20,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([
   LineChart,
   BarChart,
+  ScatterChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
@@ -24,4 +32,4 @@ echarts.use([
 
 export { echarts };
 export type { ECharts } from 'echarts/core';
-export type { BarSeriesOption, LineSeriesOption };
+export type { BarSeriesOption, LineSeriesOption, ScatterSeriesOption };

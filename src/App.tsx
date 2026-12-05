@@ -13,6 +13,9 @@ const ReviewMatrixPage = lazy(() =>
 const WeeklyReportPage = lazy(() =>
   import('./components/WeeklyReportPage').then((m) => ({ default: m.WeeklyReportPage }))
 );
+const CnSectorRotationPage = lazy(() =>
+  import('./components/CnSectorRotationPage').then((m) => ({ default: m.CnSectorRotationPage }))
+);
 
 function PageLoadingFallback() {
   return (
@@ -25,7 +28,7 @@ function PageLoadingFallback() {
 }
 
 export function App() {
-  const { manifest, weeklyReports, loading, error, loadSeries } = useLiquidityData();
+  const { manifest, weeklyReports, loading, error, loadSeries, loadCnRotation, loadCnAiBrief } = useLiquidityData();
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [focusedIndicatorId, setFocusedIndicatorId] = useState<string | undefined>(undefined);
 
@@ -88,6 +91,17 @@ export function App() {
               manifest={manifest}
               selectedIndicatorId={focusedIndicatorId}
               loadSeries={loadSeries}
+              onNavigate={handleNavigate}
+            />
+          </Suspense>
+        )}
+
+        {activeTab === 'cn_rotation' && (
+          <Suspense fallback={<PageLoadingFallback />}>
+            <CnSectorRotationPage
+              loadCnRotation={loadCnRotation}
+              loadCnAiBrief={loadCnAiBrief}
+              onNavigate={handleNavigate}
             />
           </Suspense>
         )}

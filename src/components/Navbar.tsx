@@ -7,12 +7,13 @@ import {
   ChevronDown,
   DollarSign,
   FileText,
+  Flame,
   Globe2,
   TrendingUp,
 } from 'lucide-react';
 import type { MarketId } from '../types/liquidity';
 
-export type NavTab = 'overview' | MarketId | 'matrix' | 'weekly';
+export type NavTab = 'overview' | MarketId | 'cn_rotation' | 'matrix' | 'weekly';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -28,6 +29,7 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Activit
   { id: 'usd', label: '美元流动性', desc: 'Fed净流动性、TGA、SOFR与信用利差', icon: DollarSign },
   { id: 'us_equity', label: '美股流动性', desc: 'NFCI、VIX/VXN共振与广度指标', icon: TrendingUp },
   { id: 'cn_equity', label: 'A股流动性', desc: '两市成交额、融资余额与中美利差', icon: BarChart3 },
+  { id: 'cn_rotation', label: 'A股板块轮动', desc: '行业资金轮动、量价情绪与次日策略', icon: Flame },
   { id: 'matrix', label: '周期复盘表', desc: '20项核心指标分位与多周期对比', icon: CalendarRange },
   { id: 'weekly', label: '每周研报', desc: '本周流动性总结与下周盯盘位', icon: FileText },
 ];

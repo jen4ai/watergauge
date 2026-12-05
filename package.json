@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "fetch-data": "tsx scripts/fetch-data.ts",
+    "ai-brief": "tsx scripts/generate-ai-brief.ts",
     "test": "vitest run"
   },
   "dependencies": {

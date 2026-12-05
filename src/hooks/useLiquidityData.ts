@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CnAiDailyBrief, CnSectorRotationData } from '../types/cnRotation';
 import type { ManifestData, SeriesFile, SeriesPoint, WeeklyReport } from '../types/liquidity';
 
 export function useLiquidityData() {
@@ -8,6 +9,10 @@ export function useLiquidityData() {
   const [error, setError] = useState<string | null>(null);
   const seriesCache = useRef<Map<string, SeriesPoint[]>>(new Map());
   const pendingRef = useRef<Map<string, Promise<SeriesPoint[]>>>(new Map());
+  const cnRotationCache = useRef<CnSectorRotationData | null>(null);
+  const cnRotationPendingRef = useRef<Promise<CnSectorRotationData> | null>(null);
+  const cnAiBriefCache = useRef<CnAiDailyBrief | null | undefined>(undefined);
+  const cnAiBriefPendingRef = useRef<Promise<CnAiDailyBrief | null> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -73,5 +78,53 @@ export function useLiquidityData() {
     return promise;
   }, []);
 
-  return { manifest, weeklyReports, loading, error, loadSeries };
+  const loadCnRotation = useCallback(async (): Promise<CnSectorRotationData> => {
+    if (cnRotationCache.current) return cnRotationCache.current;
+    if (cnRotationPendingRef.current) return cnRotationPendingRef.current;
+
+    const promise = fetch('./data/cn-sector-rotation.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`加载A股板块轮动数据失败 (${res.status})`);
+        return res.json() as Promise<CnSectorRotationData>;
+      })
+      .then((data) => {
+        cnRotationCache.current = data;
+        cnRotationPendingRef.current = null;
+        return data;
+      })
+      .catch((err) => {
+        cnRotationPendingRef.current = null;
+        throw err;
+      });
+
+    cnRotationPendingRef.current = promise;
+    return promise;
+  }, []);
+
+  const loadCnAiBrief = useCallback(async (): Promise<CnAiDailyBrief | null> => {
+    if (cnAiBriefCache.current !== undefined) return cnAiBriefCache.current;
+    if (cnAiBriefPendingRef.current) return cnAiBriefPendingRef.current;
+
+    const promise = fetch('./data/cn-ai-brief.json')
+      .then((res) => {
+        if (!res.ok) return null;
+        return res.json() as Promise<CnAiDailyBrief>;
+      })
+      .then((data) => {
+        const valid = data && typeof data.headline === 'string' ? data : null;
+        cnAiBriefCache.current = valid;
+        cnAiBriefPendingRef.current = null;
+        return valid;
+      })
+      .catch(() => {
+        cnAiBriefCache.current = null;
+        cnAiBriefPendingRef.current = null;
+        return null;
+      });
+
+    cnAiBriefPendingRef.current = promise;
+    return promise;
+  }, []);
+
+  return { manifest, weeklyReports, loading, error, loadSeries, loadCnRotation, loadCnAiBrief };
 }

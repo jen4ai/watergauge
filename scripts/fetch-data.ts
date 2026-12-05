@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BENCHMARKS, INDICATOR_MAP, INDICATORS } from '../src/config/indicators.js';
+import { SHENWAN_31_SECTORS } from '../src/config/cnSectors.js';
+import type { CnSectorRotationData } from '../src/types/cnRotation.js';
 import type {
   BenchmarkId,
   IndicatorSnapshot,
@@ -19,6 +21,7 @@ import {
   detectAlerts,
   toPoints,
 } from './lib/analytics.js';
+import { buildCnSectorRotationData, type SectorRawInput } from './lib/cn-rotation.js';
 import { generateWeeklyReport, upsertWeeklyReports } from './lib/weekly-report.js';
 import {
   fetchEmChina10YBondYield,
@@ -28,6 +31,15 @@ import {
   fetchEmShibor1W,
   fetchEmUsdCnh,
 } from './sources/eastmoney.js';
+import {
+  fetchEmBoardFundFlow,
+  fetchEmBoardKline,
+  fetchEmBoardSnapshots,
+  fetchEmHotConceptCandidates,
+  fetchEmMarketBreadthAndStyle,
+  fetchEmSentimentPools,
+  runWithConcurrency,
+} from './sources/eastmoney-sectors.js';
 import { fetchFredSeries, type RawSeriesPoint } from './sources/fred.js';
 import { fetchYahooBars, fetchYahooSeries } from './sources/yahoo.js';
 
@@ -35,6 +47,7 @@ const DATA_DIR = path.resolve(process.cwd(), 'public', 'data');
 const SERIES_DIR = path.join(DATA_DIR, 'series');
 const MANIFEST_PATH = path.join(DATA_DIR, 'manifest.json');
 const WEEKLY_REPORTS_PATH = path.join(DATA_DIR, 'weekly-reports.json');
+const CN_ROTATION_PATH = path.join(DATA_DIR, 'cn-sector-rotation.json');
 
 async function readExistingSeries(id: string): Promise<SeriesPoint[] | null> {
   try {
@@ -344,6 +357,109 @@ async function main() {
     console.log(`- VIX/VXN: ${vixVxn.vix} / ${vixVxn.vxn} (${vixVxn.label})`);
   }
   console.log(`- Weekly report generated: ${currentReport.weekId}`);
+
+  // 6. Fetch and compute A-share sector liquidity & rotation data (isolated fallback)
+  let prevRotation: CnSectorRotationData | null = null;
+  try {
+    const prevRotRaw = await fs.readFile(CN_ROTATION_PATH, 'utf8');
+    prevRotation = JSON.parse(prevRotRaw) as CnSectorRotationData;
+  } catch {
+    prevRotation = null;
+  }
+
+  try {
+    console.log('\nFetching A-share sector rotation & sentiment feeds...');
+    const shDates =
+      shKline && shKline.length >= 2
+        ? shKline.map((b) => b.date)
+        : (seriesMap['cn_turnover'] ?? []).map((p) => p[0]);
+    const tradeDate = shDates[shDates.length - 1] ?? dataCutoffDate;
+    const prevTradeDate = shDates[Math.max(0, shDates.length - 2)] ?? tradeDate;
+    const tradeDateYmd = tradeDate.replace(/-/g, '');
+    const prevTradeDateYmd = prevTradeDate.replace(/-/g, '');
+
+    const sectorCodes = SHENWAN_31_SECTORS.map((s) => s.code);
+    const [sectorSnapshots, breadthAndStyle, sentimentPools, hotConceptInputs] = await Promise.all([
+      safeFetch('EM Shenwan 31 snapshots', () => fetchEmBoardSnapshots(sectorCodes)),
+      safeFetch('EM market breadth & style', () => fetchEmMarketBreadthAndStyle()),
+      safeFetch(`EM sentiment pools (${tradeDateYmd})`, () =>
+        fetchEmSentimentPools(tradeDateYmd, prevTradeDateYmd)
+      ),
+      safeFetch('EM hot concepts candidates', () => fetchEmHotConceptCandidates()),
+    ]);
+
+    const sectorInputsRaw = await runWithConcurrency(SHENWAN_31_SECTORS, 5, 140, async (sec) => {
+      const snap = sectorSnapshots?.[sec.code];
+      if (!snap) return null;
+      const [kline, flow] = await Promise.all([
+        fetchEmBoardKline(sec.code, 65).catch(() => []),
+        fetchEmBoardFundFlow(sec.code, 35).catch(() => []),
+      ]);
+      if (kline.length < 5) return null;
+      return {
+        code: sec.code,
+        snapshot: snap,
+        kline,
+        flow,
+        limitUpCount: sentimentPools?.sectorLimitUpCounts[sec.name] ?? 0,
+      } satisfies SectorRawInput;
+    });
+
+    const sectorInputs = sectorInputsRaw.filter((x): x is SectorRawInput => x !== null);
+    if (sectorInputs.length < 20) {
+      throw new Error(`Insufficient Shenwan sectors fetched (${sectorInputs.length}/31)`);
+    }
+
+    const cnMarketScore = marketScores.find((m) => m.marketId === 'cn_equity')?.score ?? null;
+    const csi300Pts =
+      benchmarkSeries['bench_csi300'] ?? (await readExistingSeries('bench_csi300')) ?? [];
+
+    const prevHotConcepts =
+      prevRotation && prevRotation.tradeDate !== tradeDate
+        ? prevRotation.hotConcepts.map((c) => ({ code: c.code, rank: c.rank }))
+        : null;
+
+    const rotationData = buildCnSectorRotationData({
+      generatedAt: startedAt,
+      tradeDate,
+      prevTradeDate,
+      cnTurnoverSeries: seriesMap['cn_turnover'] ?? [],
+      cnMarginSeries: seriesMap['cn_margin_balance'] ?? null,
+      cnLiquidityScore: cnMarketScore,
+      csi300Series: csi300Pts,
+      breadth: breadthAndStyle
+        ? {
+            advancers: breadthAndStyle.advancers,
+            decliners: breadthAndStyle.decliners,
+            flat: breadthAndStyle.flat,
+          }
+        : { advancers: 2500, decliners: 2500, flat: 100 },
+      styleBars: breadthAndStyle?.styleBars ?? {},
+      pools: sentimentPools ?? {
+        limitUpCount: 0,
+        limitDownCount: 0,
+        brokenLimitCount: 0,
+        strongStockCount: 0,
+        prevZtCount: 0,
+        maxConsecutiveBoard: 0,
+        consecutiveBoardCount: 0,
+        sectorLimitUpCounts: {},
+      },
+      sectorInputs,
+      hotConceptInputs: hotConceptInputs ?? [],
+      prevHotConcepts,
+    });
+
+    await fs.writeFile(CN_ROTATION_PATH, JSON.stringify(rotationData), 'utf8');
+    console.log(
+      `- A-share rotation generated (${rotationData.tradeDate}): ${rotationData.healthySectors}/31 sectors, sentiment=${rotationData.sentiment.temperature} (${rotationData.sentiment.cycleLabel}), top3=${rotationData.strongSectors.slice(0, 3).map((s) => s.name).join('/')}, conceptsTop3=${rotationData.hotConcepts.slice(0, 3).map((c) => c.name).join('/')}, stance=${rotationData.nextDayPlan.stanceLabel} (${rotationData.nextDayPlan.suggestedPositionRange})`
+    );
+  } catch (err) {
+    console.warn(
+      '  [WARN] A-share sector rotation pipeline failed, keeping cached JSON if present:',
+      err instanceof Error ? err.message : String(err)
+    );
+  }
 }
 
 main().catch((err) => {

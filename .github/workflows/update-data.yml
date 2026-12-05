@@ -4,7 +4,20 @@ on:
   schedule:
     # Mon-Fri at 22:00 UTC (06:00 Beijing Time, after US close & CN close)
     - cron: '0 22 * * 1-5'
+    # Mon-Fri at 10:00 UTC (18:00 Beijing Time, after A-share close & fund-flow/margin settlement)
+    - cron: '0 10 * * 1-5'
   workflow_dispatch:
+    inputs:
+      enable_search:
+        description: 'Enable Gemini Google Search grounding'
+        required: false
+        type: boolean
+        default: true
+      force_ai_brief:
+        description: 'Force regenerate AI brief even for same tradeDate'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -27,6 +40,14 @@ jobs:
 
       - name: Fetch latest liquidity data & build weekly report
         run: npm run fetch-data
+
+      - name: Generate Gemini AI daily sector brief
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_ENABLE_SEARCH: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_search == false && 'false' || 'true' }}
+          FORCE_AI_BRIEF: ${{ github.event_name == 'workflow_dispatch' && inputs.force_ai_brief == true && 'true' || 'false' }}
+        run: npm run ai-brief
 
       - name: Commit and push updated data
         run: |
