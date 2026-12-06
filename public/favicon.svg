@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="app-bg" x1="256" y1="8" x2="256" y2="504" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#182B3A" />
+      <stop offset="100%" stop-color="#101E29" />
+    </linearGradient>
+
+    <linearGradient id="app-jet-tint" x1="256" y1="184" x2="256" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9AD7F8" stop-opacity="0.42" />
+      <stop offset="65%" stop-color="#52A6DB" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#52A6DB" stop-opacity="0.10" />
+    </linearGradient>
+
+    <linearGradient id="app-drop-tint" x1="256" y1="104" x2="256" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BCE6FC" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#52A6DB" stop-opacity="0.26" />
+    </linearGradient>
+
+    <radialGradient id="app-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#52A6DB" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#52A6DB" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#52A6DB" stop-opacity="0" />
+    </radialGradient>
+
+    <clipPath id="app-tile">
+      <rect x="8" y="8" width="496" height="496" rx="112" />
+    </clipPath>
+  </defs>
+
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#app-bg)" />
+
+  <g clip-path="url(#app-tile)">
+    <ellipse cx="256" cy="392" rx="190" ry="56" fill="url(#app-glow)" />
+
+    <ellipse
+      cx="256"
+      cy="394"
+      rx="168"
+      ry="38"
+      stroke="#52A6DB"
+      stroke-width="4.5"
+      stroke-opacity="0.45"
+    />
+
+    <path
+      d="M 148 389 C 148 372, 196 362, 256 362 C 316 362, 364 372, 364 389"
+      stroke="#7AC7F2"
+      stroke-width="6.5"
+      stroke-opacity="0.68"
+      stroke-linecap="round"
+    />
+
+    <path
+      d="M 182 388
+         C 220 378, 236 358, 241.5 326
+         C 246 294, 248.5 262, 247.5 236
+         C 245.5 224, 234 216, 234 202
+         C 234 187, 243 178, 256 178
+         C 269 178, 278 187, 278 202
+         C 278 216, 266.5 224, 264.5 236
+         C 263.5 262, 266 294, 270.5 326
+         C 276 358, 292 378, 330 388
+         Q 256 398, 182 388 Z"
+      fill="url(#app-bg)"
+    />
+    <path
+      d="M 182 388
+         C 220 378, 236 358, 241.5 326
+         C 246 294, 248.5 262, 247.5 236
+         C 245.5 224, 234 216, 234 202
+         C 234 187, 243 178, 256 178
+         C 269 178, 278 187, 278 202
+         C 278 216, 266.5 224, 264.5 236
+         C 263.5 262, 266 294, 270.5 326
+         C 276 358, 292 378, 330 388
+         Q 256 398, 182 388 Z"
+      fill="url(#app-jet-tint)"
+    />
+
+    <path
+      d="M 182 388
+         C 220 378, 236 358, 241.5 326
+         C 246 294, 248.5 262, 247.5 236
+         C 245.5 224, 234 216, 234 202
+         C 234 187, 243 178, 256 178
+         C 269 178, 278 187, 278 202
+         C 278 216, 266.5 224, 264.5 236
+         C 263.5 262, 266 294, 270.5 326
+         C 276 358, 292 378, 330 388"
+      stroke="#E6F6FF"
+      stroke-width="8.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M 244.5 195 C 243 202, 244 208, 247 213"
+      stroke="#FFFFFF"
+      stroke-width="3.5"
+      stroke-opacity="0.75"
+      stroke-linecap="round"
+    />
+
+    <path
+      d="M 148 389 C 148 406, 196 416, 256 416 C 316 416, 364 406, 364 389"
+      stroke="#9AD7F8"
+      stroke-width="7.2"
+      stroke-opacity="0.92"
+      stroke-linecap="round"
+    />
+
+    <path
+      d="M 256 102
+         C 259 102, 260 110, 263 121
+         C 266 132, 269 139, 269 146
+         C 269 156, 263 162, 256 162
+         C 249 162, 243 156, 243 146
+         C 243 139, 246 132, 249 121
+         C 252 110, 253 102, 256 102 Z"
+      fill="url(#app-drop-tint)"
+      stroke="#E6F6FF"
+      stroke-width="8"
+      stroke-linejoin="round"
+    />
+
+    <ellipse
+      cx="256"
+      cy="70"
+      rx="9"
+      ry="10.5"
+      fill="#9AD7F8"
+      fill-opacity="0.38"
+      stroke="#E6F6FF"
+      stroke-width="7.5"
+    />
+  </g>
+
+  <rect
+    x="8"
+    y="8"
+    width="496"
+    height="496"
+    rx="112"
+    stroke="rgba(255,255,255,0.14)"
+    stroke-width="3"
+  />
+</svg>

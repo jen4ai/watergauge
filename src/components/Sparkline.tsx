@@ -8,7 +8,7 @@ interface SparklineProps {
 
 export function Sparkline({ points, color, height = 34 }: SparklineProps) {
   if (points.length < 2) {
-    return <div style={{ height }} className="w-full rounded bg-slate-50" />;
+    return <div style={{ height }} className="w-full rounded-[2px] bg-mist/60" />;
   }
 
   const width = 100;

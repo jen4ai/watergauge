@@ -60,7 +60,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
           color:
             z.type === 'tech_stress_divergence'
               ? 'rgba(217, 119, 6, 0.10)'
-              : 'rgba(79, 70, 229, 0.08)',
+              : 'rgba(29, 92, 134, 0.09)',
         },
       },
       { xAxis: z.endDate },
@@ -74,16 +74,16 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
           trigger: 'axis',
           confine: true,
           backgroundColor: 'rgba(255, 255, 255, 0.97)',
-          borderColor: '#E2E8F0',
+          borderColor: '#CFD8DC',
           borderWidth: 1,
           ...(isCompact
             ? {
                 padding: [6, 8],
-                textStyle: { color: '#0F172A', fontSize: 11 },
+                textStyle: { color: '#13222D', fontSize: 11 },
                 extraCssText: 'max-width: 240px; white-space: normal;',
               }
             : {
-                textStyle: { color: '#0F172A', fontSize: 12 },
+                textStyle: { color: '#13222D', fontSize: 12 },
               }),
         },
         legend: isCompact
@@ -93,12 +93,12 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
               itemWidth: 10,
               itemHeight: 6,
               itemGap: 8,
-              textStyle: { color: '#475569', fontSize: 10 },
+              textStyle: { color: '#4A5A63', fontSize: 10 },
             }
           : {
               top: 0,
               left: 'center',
-              textStyle: { color: '#475569', fontSize: 12 },
+              textStyle: { color: '#4A5A63', fontSize: 12 },
             },
         grid: isCompact
           ? [
@@ -116,7 +116,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             data: dates,
             boundaryGap: false,
             axisLabel: { show: false },
-            axisLine: { lineStyle: { color: '#E2E8F0' } },
+            axisLine: { lineStyle: { color: '#CFD8DC' } },
           },
           {
             type: 'category',
@@ -124,7 +124,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             data: dates,
             boundaryGap: true,
             axisLabel: {
-              color: '#64748B',
+              color: '#64757E',
               fontSize: isCompact ? 10 : 11,
               hideOverlap: true,
               ...(isCompact
@@ -134,7 +134,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
                   }
                 : {}),
             },
-            axisLine: { lineStyle: { color: '#E2E8F0' } },
+            axisLine: { lineStyle: { color: '#CFD8DC' } },
           },
         ],
         yAxis: [
@@ -143,9 +143,13 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             gridIndex: 0,
             scale: true,
             name: '波动率指数',
-            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
-            splitLine: { lineStyle: { color: '#F1F5F9' } },
-            axisLabel: { color: '#64748B', fontSize: isCompact ? 10 : 11 },
+            nameTextStyle: { color: '#64757E', fontSize: isCompact ? 10 : 11, align: 'left' },
+            splitLine: { lineStyle: { color: '#E4EAEC' } },
+            axisLabel: {
+              color: '#64757E',
+              fontFamily: "'Barlow Condensed', -apple-system, sans-serif",
+              fontSize: isCompact ? 11 : 12,
+            },
           },
           {
             type: 'value',
@@ -153,9 +157,13 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             scale: true,
             name: 'VXN-VIX 利差',
             ...(isCompact ? { splitNumber: 3 } : {}),
-            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
-            splitLine: { lineStyle: { color: '#F1F5F9' } },
-            axisLabel: { color: '#64748B', fontSize: isCompact ? 10 : 11 },
+            nameTextStyle: { color: '#64757E', fontSize: isCompact ? 10 : 11, align: 'left' },
+            splitLine: { lineStyle: { color: '#E4EAEC' } },
+            axisLabel: {
+              color: '#64757E',
+              fontFamily: "'Barlow Condensed', -apple-system, sans-serif",
+              fontSize: isCompact ? 11 : 12,
+            },
           },
         ],
         series: [
@@ -167,8 +175,8 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             data: vixVals,
             showSymbol: false,
             sampling: 'lttb',
-            lineStyle: { width: 2, color: '#0F172A' },
-            itemStyle: { color: '#0F172A' },
+            lineStyle: { width: 2, color: '#13222D' },
+            itemStyle: { color: '#13222D' },
             markArea: markAreas.length > 0 ? { silent: true, data: markAreas as any } : undefined,
           },
           {
@@ -179,8 +187,8 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             data: vxnVals,
             showSymbol: false,
             sampling: 'lttb',
-            lineStyle: { width: 2.1, color: '#4F46E5' },
-            itemStyle: { color: '#4F46E5' },
+            lineStyle: { width: 2.1, color: '#1D5C86' },
+            itemStyle: { color: '#1D5C86' },
           },
           {
             name: 'VXN - VIX 利差',
@@ -190,7 +198,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
             data: spreadVals.map((v) => ({
               value: v,
               itemStyle: {
-                color: v >= analysis.spreadThreshold90 ? '#D97706' : '#94A3B8',
+                color: v >= analysis.spreadThreshold90 ? '#D97706' : '#8A9AA2',
               },
             })),
             markLine: {
@@ -230,7 +238,7 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <GitCompareArrows className="h-5 w-5 text-indigo-600" />
+            <GitCompareArrows className="h-5 w-5 text-water" />
             <h2 className="text-lg font-bold text-slate-900">VIX vs VXN 波动率共振与背离专题</h2>
           </div>
           <p className="mt-1 text-xs text-slate-500">
@@ -246,36 +254,36 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VIX 最新 / 5日变动</div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-            <span className="text-lg font-bold text-slate-900">{analysis.vix.toFixed(2)}</span>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-gauge">
+            <span className="text-xl font-bold text-slate-900">{analysis.vix.toFixed(2)}</span>
             <span className="text-xs font-medium text-slate-600">{formatSigned(analysis.vixDelta5d, 2)}</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN 最新 / 5日变动</div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-            <span className="text-lg font-bold text-indigo-700">{analysis.vxn.toFixed(2)}</span>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-gauge">
+            <span className="text-xl font-bold text-water">{analysis.vxn.toFixed(2)}</span>
             <span className="text-xs font-medium text-slate-600">{formatSigned(analysis.vxnDelta5d, 2)}</span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN - VIX 利差</div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-            <span className="text-lg font-bold text-slate-900">{analysis.spread.toFixed(2)}</span>
-            <span className="text-xs text-slate-500">3年分位 {analysis.spreadPercentile3y}%</span>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="font-gauge text-xl font-bold text-slate-900">{analysis.spread.toFixed(2)}</span>
+            <span className="text-xs text-slate-500">3年分位 <span className="font-gauge">{analysis.spreadPercentile3y}%</span></span>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div className="text-[11px] font-medium text-slate-500">VXN / VIX 比值</div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-            <span className="text-lg font-bold text-slate-900">{analysis.ratio.toFixed(3)}</span>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="font-gauge text-xl font-bold text-slate-900">{analysis.ratio.toFixed(3)}</span>
             <span className="text-xs text-slate-500">科技波动倍率</span>
           </div>
         </div>
         <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:col-span-1">
           <div className="text-[11px] font-medium text-slate-500">20日日变动相关性</div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
-            <span className="text-lg font-bold text-slate-900">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="font-gauge text-xl font-bold text-slate-900">
               {analysis.corr20d !== null ? analysis.corr20d.toFixed(3) : '--'}
             </span>
             <span className="text-xs text-slate-500">
@@ -293,11 +301,11 @@ export function VixVxnPanel({ analysis }: VixVxnPanelProps) {
       {/* Research Interpretation */}
       <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:grid-cols-2">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">量化状态研判</div>
+          <div className="text-xs font-semibold text-slate-500">量化状态研判</div>
           <p className="mt-1 text-sm leading-relaxed text-slate-700">{analysis.summary}</p>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">风格与流动性含义</div>
+          <div className="text-xs font-semibold text-slate-500">风格与流动性含义</div>
           <p className="mt-1 text-sm leading-relaxed text-slate-700">{analysis.styleImplication}</p>
         </div>
       </div>

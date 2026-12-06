@@ -56,7 +56,7 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                 type="button"
                 onClick={() => setFilter(val)}
                 className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium sm:px-3 sm:py-1 ${
-                  filter === val ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                  filter === val ? 'bg-water text-white' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -107,8 +107,12 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                     </span>
                     <span className="truncate text-sm font-bold text-slate-900">{meta.shortName}</span>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-400 tabular-nums">
-                    {meta.frequency} · {meta.easingDirection === 'up' ? '↑宽松' : '↓宽松'} · {snap.latestDate}
+                  <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <span>{meta.frequency}</span>
+                    <span className="h-3 w-px bg-slate-300" />
+                    <span>{meta.easingDirection === 'up' ? '↑宽松' : '↓宽松'}</span>
+                    <span className="h-3 w-px bg-slate-300" />
+                    <span className="tabular-nums">{snap.latestDate}</span>
                   </div>
                 </div>
                 <span
@@ -119,13 +123,13 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
               </div>
 
               <div className="mt-3 flex items-baseline gap-1.5 tabular-nums">
-                <span className="text-2xl font-bold text-slate-900">
+                <span className="font-gauge text-[28px] font-bold leading-none text-slate-900">
                   {formatValue(snap.latestValue, meta.decimals)}
                 </span>
                 <span className="text-xs text-slate-500">{meta.unit}</span>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-center text-xs tabular-nums">
+              <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-center text-xs font-gauge">
                 <div>
                   <div className="text-[10px] text-slate-400">1日</div>
                   <div className="font-medium text-slate-700">{formatSigned(snap.delta1d, meta.decimals)}</div>
@@ -143,7 +147,7 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
               <div className="mt-3">
                 <div className="mb-1 flex items-center justify-between text-xs tabular-nums">
                   <span className="text-slate-500">3年宽松分位</span>
-                  <span className="font-semibold text-slate-800">{snap.easingPercentile3y}%</span>
+                  <span className="font-gauge text-sm font-semibold text-slate-800">{snap.easingPercentile3y}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -196,21 +200,23 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-semibold text-slate-900">{meta.shortName}</div>
-                      <div className="text-[11px] text-slate-400">
-                        {meta.frequency} · {meta.easingDirection === 'up' ? '↑宽松' : '↓宽松'}
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <span>{meta.frequency}</span>
+                        <span className="h-3 w-px bg-slate-300" />
+                        <span>{meta.easingDirection === 'up' ? '↑宽松' : '↓宽松'}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums">
+                    <td className="px-4 py-3 text-right font-gauge text-base font-bold text-slate-900">
                       {formatValue(snap.latestValue, meta.decimals)}
-                      <span className="ml-1 text-xs font-normal text-slate-400">{meta.unit}</span>
+                      <span className="ml-1 font-sans text-xs font-normal text-slate-400">{meta.unit}</span>
                     </td>
-                    <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
+                    <td className="px-4 py-3 text-right font-gauge text-sm text-slate-600">
                       {formatSigned(snap.delta1d, meta.decimals)}
                     </td>
-                    <td className="px-4 py-3 text-right text-xs font-medium text-slate-800 tabular-nums">
+                    <td className="px-4 py-3 text-right font-gauge text-sm font-medium text-slate-800">
                       {formatSigned(snap.delta1w, meta.decimals)}
                     </td>
-                    <td className="px-4 py-3 text-right text-xs text-slate-600 tabular-nums">
+                    <td className="px-4 py-3 text-right font-gauge text-sm text-slate-600">
                       {formatSigned(snap.delta1m, meta.decimals)}
                     </td>
                     <td className="px-4 py-3">
@@ -224,7 +230,7 @@ export function ReviewMatrixPage({ manifest, onNavigate }: ReviewMatrixPageProps
                             }}
                           />
                         </div>
-                        <span className="w-10 text-right text-xs font-semibold text-slate-700 tabular-nums">
+                        <span className="w-10 text-right font-gauge text-sm font-semibold text-slate-700">
                           {snap.easingPercentile3y}%
                         </span>
                       </div>

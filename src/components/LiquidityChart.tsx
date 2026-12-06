@@ -105,10 +105,10 @@ export function LiquidityChart({
     const markLineData = (referenceLines ?? []).map((r) => ({
       yAxis: r.value,
       name: r.label,
-      lineStyle: { color: r.color ?? '#94A3B8', type: 'dashed' as const, width: 1.2 },
+      lineStyle: { color: r.color ?? '#8A9AA2', type: 'dashed' as const, width: 1.2 },
       label: {
         formatter: r.label,
-        color: r.color ?? '#64748B',
+        color: r.color ?? '#64757E',
         fontSize: isCompact ? 10 : 11,
         position: 'insideEndTop' as const,
       },
@@ -144,8 +144,8 @@ export function LiquidityChart({
         showSymbol: false,
         smooth: false,
         sampling: 'lttb',
-        lineStyle: { width: 1.6, color: '#4F46E5', type: 'solid', opacity: 0.78 },
-        itemStyle: { color: '#4F46E5' },
+        lineStyle: { width: 1.6, color: '#1D5C86', type: 'solid', opacity: 0.78 },
+        itemStyle: { color: '#1D5C86' },
       });
     }
 
@@ -159,16 +159,16 @@ export function LiquidityChart({
           trigger: 'axis',
           confine: true,
           backgroundColor: 'rgba(255, 255, 255, 0.97)',
-          borderColor: '#E2E8F0',
+          borderColor: '#CFD8DC',
           borderWidth: 1,
           ...(isCompact
             ? {
                 padding: [6, 8],
-                textStyle: { color: '#0F172A', fontSize: 11 },
+                textStyle: { color: '#13222D', fontSize: 11 },
                 extraCssText: 'max-width: 240px; white-space: normal;',
               }
             : {
-                textStyle: { color: '#0F172A', fontSize: 12 },
+                textStyle: { color: '#13222D', fontSize: 12 },
               }),
           valueFormatter: (val: unknown) => {
             if (typeof val !== 'number') return '--';
@@ -185,22 +185,22 @@ export function LiquidityChart({
               itemWidth: 10,
               itemHeight: 6,
               itemGap: 10,
-              textStyle: { color: '#475569', fontSize: 11 },
+              textStyle: { color: '#4A5A63', fontSize: 11 },
             }
           : {
               top: 0,
               left: 'center',
               itemWidth: 14,
               itemHeight: 8,
-              textStyle: { color: '#475569', fontSize: 12 },
+              textStyle: { color: '#4A5A63', fontSize: 12 },
             },
         xAxis: {
           type: 'category',
           data: dates,
           boundaryGap: false,
-          axisLine: { lineStyle: { color: '#E2E8F0' } },
+          axisLine: { lineStyle: { color: '#CFD8DC' } },
           axisLabel: {
-            color: '#64748B',
+            color: '#64757E',
             fontSize: isCompact ? 10 : 11,
             hideOverlap: true,
             ...(isCompact
@@ -221,11 +221,12 @@ export function LiquidityChart({
             scale: true,
             name: unit,
             ...(isCompact ? { splitNumber: 4, nameGap: 10 } : {}),
-            nameTextStyle: { color: '#64748B', fontSize: isCompact ? 10 : 11, align: 'left' },
-            splitLine: { lineStyle: { color: '#F1F5F9' } },
+            nameTextStyle: { color: '#64757E', fontSize: isCompact ? 10 : 11, align: 'left' },
+            splitLine: { lineStyle: { color: '#E4EAEC' } },
             axisLabel: {
-              color: '#64748B',
-              fontSize: isCompact ? 10 : 11,
+              color: '#64757E',
+              fontFamily: "'Barlow Condensed', -apple-system, sans-serif",
+              fontSize: isCompact ? 11 : 12,
               ...(isCompact ? { formatter: (val: number) => formatCompactAxis(val) } : {}),
             },
           },
@@ -237,14 +238,15 @@ export function LiquidityChart({
                   name: benchmarkName,
                   ...(isCompact ? { splitNumber: 4, nameGap: 10 } : {}),
                   nameTextStyle: {
-                    color: '#4F46E5',
+                    color: '#1D5C86',
                     fontSize: isCompact ? 10 : 11,
                     align: 'right' as const,
                   },
                   splitLine: { show: false },
                   axisLabel: {
-                    color: '#4F46E5',
-                    fontSize: isCompact ? 10 : 11,
+                    color: '#1D5C86',
+                    fontFamily: "'Barlow Condensed', -apple-system, sans-serif",
+                    fontSize: isCompact ? 11 : 12,
                     ...(isCompact ? { formatter: (val: number) => formatCompactAxis(val) } : {}),
                   },
                 },
@@ -281,7 +283,7 @@ export function LiquidityChart({
     };
   }, []);
 
-  return <div ref={containerRef} style={{ height: effectiveHeight }} className="w-full" />;
+  return <div ref={containerRef} style={{ height: effectiveHeight }} className="w-full min-w-0 overflow-hidden" />;
 }
 
 export default LiquidityChart;

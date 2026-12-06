@@ -31,11 +31,11 @@ export function statusMeta(status: LiquidityStatus): {
     case 'neutral':
       return {
         label: '中性',
-        color: '#64748B',
+        color: '#64757E',
         bgClass: 'bg-slate-100',
         textClass: 'text-slate-700',
         borderClass: 'border-slate-200',
-        barColor: '#64748B',
+        barColor: '#64757E',
       };
     case 'tight':
       return {
@@ -49,11 +49,11 @@ export function statusMeta(status: LiquidityStatus): {
     case 'stress':
       return {
         label: '预警',
-        color: '#DC2626',
+        color: '#B42318',
         bgClass: 'bg-red-50',
-        textClass: 'text-red-700',
+        textClass: 'text-mark',
         borderClass: 'border-red-200',
-        barColor: '#DC2626',
+        barColor: '#B42318',
       };
   }
 }
@@ -66,33 +66,33 @@ export function quadrantMeta(quadrant: VixVxnQuadrant): {
   switch (quadrant) {
     case 'co_rising':
       return {
-        shortLabel: '同向上行 · 避险',
-        badgeClass: 'bg-red-50 text-red-700 border-red-200',
-        accentColor: '#DC2626',
+        shortLabel: '同向上行 / 避险',
+        badgeClass: 'bg-red-50 text-mark border-red-200',
+        accentColor: '#B42318',
       };
     case 'co_falling':
       return {
-        shortLabel: '同向下行 · 回暖',
+        shortLabel: '同向下行 / 回暖',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         accentColor: '#059669',
       };
     case 'tech_stress_divergence':
       return {
-        shortLabel: '背离A · 科技承压',
+        shortLabel: '背离A / 科技承压',
         badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
         accentColor: '#D97706',
       };
     case 'tech_haven_divergence':
       return {
-        shortLabel: '背离B · 科技避险',
+        shortLabel: '背离B / 科技避险',
         badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        accentColor: '#4F46E5',
+        accentColor: '#1D5C86',
       };
     case 'neutral':
       return {
-        shortLabel: '平稳震荡 · 均衡',
+        shortLabel: '平稳震荡 / 均衡',
         badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
-        accentColor: '#64748B',
+        accentColor: '#64757E',
       };
   }
 }

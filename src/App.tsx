@@ -20,9 +20,9 @@ const CnSectorRotationPage = lazy(() =>
 function PageLoadingFallback() {
   return (
     <div className="research-card space-y-3 p-6">
-      <div className="h-5 w-44 animate-pulse rounded bg-slate-200" />
+      <div className="h-5 w-44 animate-pulse rounded bg-mist" />
       <div className="h-4 w-72 max-w-full animate-pulse rounded bg-slate-100" />
-      <div className="mt-4 h-64 w-full animate-pulse rounded-xl bg-slate-100/80" />
+      <div className="mt-4 h-64 w-full animate-pulse rounded bg-slate-100/80" />
     </div>
   );
 }
@@ -40,10 +40,10 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-paper text-ink">
         <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900" />
-          <p className="mt-3 text-sm font-medium">正在加载全球流动性观测数据...</p>
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-rule border-t-water" />
+          <p className="mt-3 text-sm font-medium text-slate-600">正在加载流动性观测数据</p>
         </div>
       </div>
     );
@@ -51,12 +51,12 @@ export function App() {
 
   if (error || !manifest) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="research-card max-w-md p-6 text-center">
-          <h1 className="text-base font-bold text-slate-900">数据加载失败</h1>
-          <p className="mt-2 text-sm text-red-600">{error ?? 'manifest.json 不存在'}</p>
-          <p className="mt-3 text-xs text-slate-500">
-            请先在项目根目录执行 <code className="rounded bg-slate-100 px-1.5 py-0.5">npm run fetch-data</code> 生成数据。
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
+        <div className="research-card max-w-md p-6 text-left">
+          <h1 className="text-base font-bold text-ink">无法加载观测数据</h1>
+          <p className="mt-2 text-sm text-mark">{error ?? '未找到 public/data/manifest.json'}</p>
+          <p className="mt-3 text-xs text-slate-600">
+            在项目根目录运行 <code className="rounded bg-mist px-1.5 py-0.5 text-ink">npm run fetch-data</code> 生成数据后刷新页面。
           </p>
         </div>
       </div>
@@ -64,7 +64,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-paper text-ink">
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => handleNavigate(tab)}
@@ -120,13 +120,19 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/70 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <footer className="border-t border-rule bg-white/60 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-slate-500 sm:flex-row sm:px-6 sm:text-left">
-          <div>
-            WaterGauge · 纯静态免 Key 全球流动性跟踪站（FRED / Yahoo Finance / 东方财富公开数据）
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+            <span className="font-semibold text-ink">WaterGauge</span>
+            <span className="h-3 w-px bg-rule" aria-hidden="true" />
+            <span>纯静态全球流动性跟踪站（FRED / Yahoo Finance / 东方财富公开数据）</span>
           </div>
-          <div className="tabular-nums">
-            上次同步：{formatSyncTime(manifest.generatedAt)} · 仅供投研监测参考，不构成投资建议
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-end">
+            <span className="whitespace-nowrap">
+              上次同步 <span className="font-gauge text-sm font-semibold text-ink">{formatSyncTime(manifest.generatedAt)}</span>
+            </span>
+            <span className="hidden h-3 w-px bg-rule sm:inline-block" aria-hidden="true" />
+            <span>仅供投研监测参考，不构成投资建议</span>
           </div>
         </div>
       </footer>

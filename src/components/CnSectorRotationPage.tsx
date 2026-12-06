@@ -2,19 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownUp,
-  ArrowRight,
-  BarChart2,
   Bot,
-  Compass,
   ExternalLink,
-  Flame,
-  Gauge,
   Globe,
-  Layers,
-  ShieldAlert,
-  Sparkles,
-  Target,
-  TrendingUp,
 } from 'lucide-react';
 import { STYLE_GROUP_META } from '../config/cnSectors';
 import type {
@@ -101,7 +91,7 @@ function sentimentCycleBadge(cycle: SentimentCycle): { cls: string; barColor: st
     case 'repair_rebound':
       return { cls: 'border-amber-200 bg-amber-50 text-amber-800', barColor: '#D97706' };
     case 'divergence_ebb':
-      return { cls: 'border-indigo-200 bg-indigo-50 text-indigo-700', barColor: '#4F46E5' };
+      return { cls: 'border-indigo-200 bg-indigo-50 text-indigo-700', barColor: '#1D5C86' };
     case 'freezing_trial':
       return { cls: 'border-emerald-200 bg-emerald-50 text-emerald-700', barColor: '#059669' };
   }
@@ -246,14 +236,21 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
       <section className="research-card flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
-              <Flame className="h-3.5 w-3.5 text-red-400" />
-              A股板块流动性与轮动动向
+            <h1 className="gauge-heading">A股板块流动性与轮动动向</h1>
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 tabular-nums">
+              <span>
+                交易日 <span className="font-gauge">{data.tradeDate}</span>
+              </span>
+              <span className="h-3 w-px bg-slate-300" />
+              <span>
+                申万一级 <span className="font-gauge">{data.healthySectors}/{data.totalSectors}</span>
+              </span>
+              <span className="h-3 w-px bg-slate-300" />
+              <span>
+                更新 <span className="font-gauge">{formatSyncTimeShort(data.generatedAt)}</span>
+              </span>
             </span>
-            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 tabular-nums">
-              交易日 {data.tradeDate} · 申万一级 {data.healthySectors}/{data.totalSectors} · 更新 {formatSyncTimeShort(data.generatedAt)}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
               <span className="h-2 w-2 rounded-full bg-red-600" />
               <span className="text-red-700">红涨 / 净流入</span>
               <span className="text-slate-300">|</span>
@@ -269,10 +266,9 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
         <button
           type="button"
           onClick={() => onNavigate('cn_equity')}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-water transition hover:border-water hover:bg-indigo-50"
         >
           <span>查看A股宏观流动性</span>
-          <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </section>
 
@@ -282,43 +278,40 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
         <div className="research-card flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-slate-700" />
-                <h2 className="text-sm font-bold text-slate-900">一、场内资金水位与主导风格</h2>
-              </div>
+              <h2 className="gauge-heading">一、场内资金水位与主导风格</h2>
               <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${waterLevelBadge(macro.waterLevel)}`}>
                 {macro.waterLevelLabel}
               </span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+              <div className="rounded-xl bg-slate-50 p-3">
                 <div className="text-[11px] text-slate-500">两市成交额 / 20日均额</div>
                 <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                  <span className="text-xl font-bold text-slate-900">
+                  <span className="font-gauge text-2xl font-bold text-slate-900">
                     {macro.turnoverBillion.toLocaleString('en-US')}
                   </span>
                   <span className="text-xs text-slate-500">亿</span>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-                  MA20 {macro.turnoverMa20Billion.toLocaleString('en-US')} 亿 · 量比{' '}
-                  <strong className={cnChangeTextClass(macro.volumeExpansionRatio - 1)}>
+                  MA20 {macro.turnoverMa20Billion.toLocaleString('en-US')} 亿，量比{' '}
+                  <strong className={`font-gauge ${cnChangeTextClass(macro.volumeExpansionRatio - 1)}`}>
                     {macro.volumeExpansionRatio}x
                   </strong>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+              <div className="rounded-xl bg-slate-50 p-3">
                 <div className="text-[11px] text-slate-500">两融余额 / 5日变化</div>
                 <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                  <span className="text-xl font-bold text-slate-900">
+                  <span className="font-gauge text-2xl font-bold text-slate-900">
                     {macro.marginBalanceBillion !== null ? macro.marginBalanceBillion.toLocaleString('en-US') : '--'}
                   </span>
                   <span className="text-xs text-slate-500">亿</span>
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
                   5日变化{' '}
-                  <strong className={cnChangeTextClass(macro.marginDelta5dBillion ?? 0)}>
+                  <strong className={`font-gauge ${cnChangeTextClass(macro.marginDelta5dBillion ?? 0)}`}>
                     {macro.marginDelta5dBillion !== null ? `${formatSigned(macro.marginDelta5dBillion, 1)} 亿` : '--'}
                   </strong>
                 </div>
@@ -327,16 +320,16 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
           </div>
 
           {/* Style Index Strip */}
-          <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="mt-4 border-t border-rule pt-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="font-semibold text-slate-700">风格指数强弱对比 (当日 / 5日)</span>
+              <span className="font-semibold text-slate-700">风格指数强弱对比（当日 / 5日）</span>
               <span className="text-[11px] font-medium text-indigo-700">{macro.dominantStyleLabel}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {macro.styleIndices.map((idx) => (
-                <div key={idx.code} className="rounded-lg border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-center">
+                <div key={idx.code} className="rounded-lg bg-slate-50 px-2 py-1.5 text-center">
                   <div className="truncate text-[11px] font-semibold text-slate-700">{idx.name}</div>
-                  <div className={`mt-0.5 text-xs font-bold tabular-nums ${cnChangeTextClass(idx.pct1d)}`}>
+                  <div className={`mt-0.5 font-gauge text-sm font-bold ${cnChangeTextClass(idx.pct1d)}`}>
                     {formatSigned(idx.pct1d, 2)}%
                   </div>
                   <div className={`text-[10px] tabular-nums ${cnChangeTextClass(idx.pct5d)}`}>
@@ -352,12 +345,9 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
         <div className="research-card flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Gauge className="h-4 w-4 text-slate-700" />
-                <h2 className="text-sm font-bold text-slate-900">二、短线市场情绪温度与周期阶段</h2>
-              </div>
+              <h2 className="gauge-heading">二、短线市场情绪温度与周期阶段</h2>
               <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sentStyle.cls}`}>
-                {sentiment.cycleLabel} · {sentiment.temperature} 分
+                {sentiment.cycleLabel}，<span className="font-gauge text-sm">{sentiment.temperature}</span> 分
               </span>
             </div>
 
@@ -384,10 +374,10 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
           </div>
 
           {/* 6 Sentiment Metrics */}
-          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-6">
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-rule pt-3 sm:grid-cols-6">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">涨跌家数</div>
-              <div className="mt-1 text-xs font-bold tabular-nums">
+              <div className="mt-1 font-gauge text-base font-bold">
                 <span className="text-red-600">{sentiment.advancers}</span>
                 <span className="mx-0.5 text-slate-300">/</span>
                 <span className="text-emerald-600">{sentiment.decliners}</span>
@@ -395,9 +385,9 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
               <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">上涨 {sentiment.advanceRatioPct}%</div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">涨停 / 跌停</div>
-              <div className="mt-1 text-xs font-bold tabular-nums">
+              <div className="mt-1 font-gauge text-base font-bold">
                 <span className="text-red-600">{sentiment.limitUpCount}</span>
                 <span className="mx-0.5 text-slate-300">/</span>
                 <span className="text-emerald-600">{sentiment.limitDownCount}</span>
@@ -405,31 +395,31 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
               <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">比值 {sentiment.ztDtRatio}</div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">封板率</div>
-              <div className={`mt-1 text-sm font-bold tabular-nums ${sentiment.sealRatePct >= 65 ? 'text-red-600' : 'text-slate-800'}`}>
+              <div className={`mt-1 font-gauge text-base font-bold ${sentiment.sealRatePct >= 65 ? 'text-red-600' : 'text-slate-800'}`}>
                 {sentiment.sealRatePct}%
               </div>
               <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">炸板 {sentiment.brokenLimitCount} 家</div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">最高连板</div>
-              <div className="mt-1 text-sm font-bold text-red-600 tabular-nums">
+              <div className="mt-1 font-gauge text-base font-bold text-red-600">
                 {sentiment.maxConsecutiveBoard} 板
               </div>
               <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">连板 {sentiment.consecutiveBoardCount} 家</div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">昨日涨停晋级</div>
-              <div className="mt-1 text-sm font-bold text-slate-900 tabular-nums">{sentiment.promotionRatePct}%</div>
+              <div className="mt-1 font-gauge text-base font-bold text-slate-900">{sentiment.promotionRatePct}%</div>
               <div className="mt-0.5 text-[10px] text-slate-500 tabular-nums">昨涨停 {sentiment.prevZtCount}</div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 p-2.5 text-center">
               <div className="text-[11px] text-slate-500">短线强势股</div>
-              <div className="mt-1 text-sm font-bold text-slate-900 tabular-nums">{sentiment.strongStockCount}</div>
+              <div className="mt-1 font-gauge text-base font-bold text-slate-900">{sentiment.strongStockCount}</div>
               <div className="mt-0.5 text-[10px] text-slate-500">情绪活跃池</div>
             </div>
           </div>
@@ -585,14 +575,13 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 md:flex-row md:items-center">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Target className="h-4 w-4 text-slate-800" />
-              <h2 className="text-base font-bold text-slate-900">三、{nextDayPlan.targetSessionLabel}</h2>
+              <h2 className="gauge-heading">三、{nextDayPlan.targetSessionLabel}</h2>
               <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stanceStyle.cls}`}>
                 {nextDayPlan.stanceLabel}
               </span>
               {!aiBrief && (
                 <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-500">
-                  量化规则模式 · 云端配置 GEMINI_API_KEY 后自动叠加每日 AI 联网研判
+                  量化规则模式，云端配置 GEMINI_API_KEY 后自动叠加每日 AI 联网研判
                 </span>
               )}
             </div>
@@ -709,9 +698,8 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
 
         {/* Opening Triggers */}
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-800">
-            <ShieldAlert className="h-3.5 w-3.5 text-indigo-600" />
-            <span>次日早盘开盘盯盘触发条件 (Opening Triggers)</span>
+          <div className="mb-2 text-xs font-bold text-slate-800">
+            次日早盘开盘盯盘触发条件 (Opening Triggers)
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {nextDayPlan.openingTriggers.map((t) => (
@@ -731,10 +719,7 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
       {/* Section 3: Short-Term Strong Sectors (Top 5) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-red-600" />
-            <h2 className="text-base font-bold text-slate-900">四、短期强势板块深度拆解 (Top 5)</h2>
-          </div>
+          <h2 className="gauge-heading">四、短期强势板块深度拆解 (Top 5)</h2>
           <span className="text-xs text-slate-500">点击任意板块卡片可在下方查看 30 日量价与主力资金下钻图</span>
         </div>
 
@@ -747,14 +732,14 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
                 type="button"
                 onClick={() => handleSelectSector(sec.code, true)}
                 className={`research-card research-card-hover flex flex-col justify-between p-4 text-left ${
-                  isSelected ? 'border-slate-900 ring-2 ring-slate-900' : ''
+                  isSelected ? 'border-water ring-1 ring-water' : ''
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-slate-900 text-[11px] font-bold text-white">
+                        <span className="font-gauge inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-ink text-xs font-bold text-white">
                           {idx + 1}
                         </span>
                         <span className="text-base font-bold text-slate-900">{sec.name}</span>
@@ -842,10 +827,7 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
       {/* Section 4: Hot Concepts Top 6 + New-Entry Top 3 Potential Scale & Sustainability */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-red-600" />
-            <h2 className="text-base font-bold text-slate-900">五、当日热门概念 Top 6 与新进前三深度研判</h2>
-          </div>
+          <h2 className="gauge-heading">五、当日热门概念 Top 6 与新进前三深度研判</h2>
           <span className="text-xs text-slate-500">已过滤指数权重/融资融券/风格标签，保留真实题材概念</span>
         </div>
 
@@ -855,7 +837,7 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
             <div
               key={c.code}
               className={`research-card p-3.5 sm:p-4 ${
-                c.isNewTop3 ? 'border-red-200 bg-gradient-to-br from-red-50/40 to-white' : ''
+                c.isNewTop3 ? 'border-mark/40 bg-red-50/30' : ''
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -915,9 +897,8 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
         {/* Dedicated Potential Scale & Sustainability Cards for New Top 3 Concepts */}
         {newTop3Concepts.length > 0 && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <BarChart2 className="h-4 w-4 text-indigo-600" />
-              <span>新进热门前三概念 · 潜在规模与可持续性分析 ({newTop3Concepts.length} 项)</span>
+            <div className="text-sm font-bold text-slate-900">
+              新进热门前三概念：潜在规模与可持续性分析 ({newTop3Concepts.length} 项)
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
@@ -1029,9 +1010,8 @@ export function CnSectorRotationPage({ loadCnRotation, loadCnAiBrief, onNavigate
 
         <div className="research-card flex flex-col justify-between p-4 sm:p-5 lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Compass className="h-4 w-4 text-slate-700" />
-              <h2 className="text-base font-bold text-slate-900">近 5 日行业轮动节奏榜</h2>
+            <div className="border-b border-slate-100 pb-3">
+              <h2 className="gauge-heading">近 5 日行业轮动节奏榜</h2>
             </div>
             <p className="mt-1.5 text-xs text-slate-500">
               每日涨幅前 5 行业轨迹：重复出现即为持续主线，每天换脸则提示“电风扇”快轮动

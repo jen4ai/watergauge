@@ -11,7 +11,7 @@ interface SectorRotationScatterProps {
 const QUADRANT_COLOR: Record<RotationQuadrant, string> = {
   leading: '#DC2626',   // 红涨强势
   improving: '#D97706', // 琥珀启动
-  weakening: '#6366F1', // 靛蓝高位分歧
+  weakening: '#2C6E98', // 靛蓝高位分歧
   lagging: '#059669',   // 绿跌弱势
 };
 
@@ -63,7 +63,7 @@ export default function SectorRotationScatter({
       itemStyle: {
         color: QUADRANT_COLOR[s.quadrant],
         opacity: s.code === selectedCode ? 1 : 0.78,
-        borderColor: s.code === selectedCode ? '#0F172A' : '#FFFFFF',
+        borderColor: s.code === selectedCode ? '#13222D' : '#FFFFFF',
         borderWidth: s.code === selectedCode ? 2.5 : 1.2,
       },
       label: {
@@ -72,7 +72,7 @@ export default function SectorRotationScatter({
         position: 'top' as const,
         fontSize: 11,
         fontWeight: s.code === selectedCode ? 700 : 500,
-        color: s.code === selectedCode ? '#0F172A' : '#334155',
+        color: s.code === selectedCode ? '#13222D' : '#34444D',
       },
     }));
 
@@ -82,9 +82,9 @@ export default function SectorRotationScatter({
         grid: { left: 46, right: 20, top: 28, bottom: 42 },
         tooltip: {
           trigger: 'item',
-          backgroundColor: 'rgba(15, 23, 42, 0.94)',
-          borderColor: '#334155',
-          textStyle: { color: '#F8FAFC', fontSize: 12 },
+          backgroundColor: 'rgba(19, 34, 45, 0.95)',
+          borderColor: '#34444D',
+          textStyle: { color: '#F2F4F3', fontSize: 12 },
           formatter: (params: any) => {
             const s: SectorMetrics | undefined = params?.data?.sector;
             if (!s) return '';
@@ -92,11 +92,11 @@ export default function SectorRotationScatter({
             const sign5 = s.pct5d >= 0 ? '+' : '';
             const flowSign = s.mainFlow5dBillion >= 0 ? '+' : '';
             return [
-              `<div style="font-weight:700;margin-bottom:4px">${s.name} · ${s.quadrantLabel} (${s.compositeScore}分)</div>`,
+              `<div style="font-weight:700;margin-bottom:4px">${s.name} / ${s.quadrantLabel} (${s.compositeScore}分)</div>`,
               `<div>当日 / 5日：<span style="color:${s.pct1d >= 0 ? '#F87171' : '#34D399'}">${sign1}${s.pct1d}%</span> / <span style="color:${s.pct5d >= 0 ? '#F87171' : '#34D399'}">${sign5}${s.pct5d}%</span></div>`,
-              `<div>5日主力净流：${flowSign}${s.mainFlow5dBillion} 亿 · 量比 ${s.volumeRatio20d}x</div>`,
+              `<div>5日主力净流：${flowSign}${s.mainFlow5dBillion} 亿，量比 ${s.volumeRatio20d}x</div>`,
               `<div>成交占比：${s.turnoverSharePct}%（60日分位 ${s.turnoverSharePct60d}%）</div>`,
-              `<div style="color:#94A3B8;margin-top:3px;font-size:11px">点击气泡查看该板块量价资金下钻图</div>`,
+              `<div style="color:#8A9AA2;margin-top:3px;font-size:11px">点击气泡查看该板块量价资金下钻图</div>`,
             ].join('');
           },
         },
@@ -105,22 +105,22 @@ export default function SectorRotationScatter({
           name: '相对趋势强度 (RS)',
           nameLocation: 'middle',
           nameGap: 24,
-          nameTextStyle: { color: '#64748B', fontSize: 11 },
+          nameTextStyle: { color: '#64757E', fontSize: 11 },
           min: minX,
           max: maxX,
-          axisLine: { lineStyle: { color: '#CBD5E1' } },
-          axisLabel: { color: '#64748B', fontSize: 11 },
-          splitLine: { lineStyle: { color: '#F1F5F9' } },
+          axisLine: { lineStyle: { color: '#B5C2C7' } },
+          axisLabel: { color: '#64757E', fontSize: 11 },
+          splitLine: { lineStyle: { color: '#E4EAEC' } },
         },
         yAxis: {
           type: 'value',
           name: '动量与资金加速度',
-          nameTextStyle: { color: '#64748B', fontSize: 11, padding: [0, 0, 0, 28] },
+          nameTextStyle: { color: '#64757E', fontSize: 11, padding: [0, 0, 0, 28] },
           min: minY,
           max: maxY,
-          axisLine: { lineStyle: { color: '#CBD5E1' } },
-          axisLabel: { color: '#64748B', fontSize: 11 },
-          splitLine: { lineStyle: { color: '#F1F5F9' } },
+          axisLine: { lineStyle: { color: '#B5C2C7' } },
+          axisLabel: { color: '#64757E', fontSize: 11 },
+          splitLine: { lineStyle: { color: '#E4EAEC' } },
         },
         series: [
           {
@@ -132,7 +132,7 @@ export default function SectorRotationScatter({
             markLine: {
               silent: true,
               symbol: 'none',
-              lineStyle: { color: '#94A3B8', type: 'dashed', width: 1.2 },
+              lineStyle: { color: '#8A9AA2', type: 'dashed', width: 1.2 },
               data: [{ xAxis: 100 }, { yAxis: 100 }],
               label: { show: false },
             },
@@ -175,12 +175,12 @@ export default function SectorRotationScatter({
                   {
                     xAxis: 100,
                     yAxis: minY,
-                    itemStyle: { color: 'rgba(99, 102, 241, 0.04)' },
+                    itemStyle: { color: 'rgba(29, 92, 134, 0.05)' },
                     label: {
                       show: true,
                       position: 'insideBottomRight',
                       formatter: '高位分歧',
-                      color: '#4338CA',
+                      color: '#184B6E',
                       fontSize: 11,
                       fontWeight: 600,
                     },
